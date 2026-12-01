@@ -13,6 +13,9 @@
     canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; display: block; }
     button, select { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #777; background: #222; color: #fff; }
     form, #sectors, #moves { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+    /* Menu de setores numa linha só, que desliza no celular. */
+    #sectors { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: thin; padding-bottom: 6px; }
+    #sectors button { white-space: nowrap; flex: none; }
     [hidden] { display: none !important; }
     small { margin-left: auto; color: #bbb; }
   </style>
