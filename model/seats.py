@@ -146,6 +146,31 @@ def at_depth(front, depth, along):
     return point_at(line, along / path_length(front) * path_length(line))
 
 
+def _box_seats(sector):
+    boxes = sector.get("boxes")
+    if not boxes or not boxes.get("ticket"):
+        return []
+    front = sector["front"]
+    front_length = path_length(front)
+    depth = sector["rows"] * sector["rowDepth"] + BOX_SEAT_DEPTH
+    line = offset_path(front, depth)
+    length = path_length(line)
+    y = box_floor(sector)
+    ticket, places = boxes["ticket"], boxes["places"]
+    edges = box_edges(boxes)
+    seats = []
+    for box, (start, end) in enumerate(zip(edges, edges[1:]), 1):
+        center = (start + end) / 2 / front_length * length
+        for place in range(1, places + 1):
+            s = center + (place - (places + 1) / 2) * BOX_PLACE_SPACING
+            (x, z), (nx, nz) = point_at(line, s)
+            seats.append({"id": f"{ticket}-F{box}-L{place}", "sector": ticket,
+                          "stand": f"{sector['id']}_camarote", "row": box, "number": place,
+                          "x": round(x, 2), "y": round(y, 2), "z": round(z, 2), "eye": round(y + EYE_BOX, 2),
+                          "rot": round(math.atan2(nx, nz), 4), "along": round(s / length * front_length, 2)})
+    return seats
+
+
 def column_positions(front_length, every):
     """Posições das colunas da cobertura, medidas ao longo da frente."""
     return [every / 2 + i * every for i in range(math.ceil(front_length / every)) if every / 2 + i * every < front_length]
