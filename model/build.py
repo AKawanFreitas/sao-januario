@@ -254,6 +254,47 @@ def arched_opening(mesh, line, s, half, bottom, spring, mat):
     mesh.add([(x + tx * u, h, z + tz * u) for u, h in outline], [tuple(range(len(outline)))], mat)
 
 
+def build_boxes(sector, white, dark):
+    """Camarotes no alto da arquibancada: arcada envidraçada, guarda-corpo e marquise de beirada vermelha."""
+    front, info = sector["front"], sector["boxes"]
+    total = sector["rows"] * sector["rowDepth"]
+    base = sector["baseHeight"] + sector["rows"] * sector["rowRise"] + 0.1
+    red = material("camarote_vermelho", (0.45, 0.02, 0.02))
+    slab = material("camarote_laje", (0.55, 0.53, 0.47))
+    lines = {d: offset_path(front, total + d) for d in (-4.2, 0.0, 0.1, 0.16, 0.28, 2.6)}
+    part = lambda d: portion(lines[d], info["from"], info["to"])
+
+    mesh = Mesh(f"{sector['id']}_camarotes")
+    for a, b in segments(part(0.28)):
+        wall(mesh, [a], [b], base, base + 3.5, white)
+    for a, b in segments(part(0.0)):  # guarda-corpo
+        wall(mesh, [a], [b], base + 0.9, base + 1.05, white)
+        wall(mesh, [a], [b], base - 0.05, base + 0.15, white)
+    end = min(info["to"], path_length(lines[0.0]))
+    for i in range(int((end - info["from"]) / 0.45)):
+        (a, _), (b, _) = (point_at(lines[0.0], info["from"] + i * 0.45 + d) for d in (0.0, 0.14))
+        wall(mesh, [a], [b], base + 0.15, base + 0.9, red if i % 4 == 0 else white)
+    opening = lines[0.16]
+    for i in range(int((min(info["to"], path_length(opening)) - info["from"]) / 3.2)):
+        s = info["from"] + 1.6 + i * 3.2
+        arched_opening(mesh, opening, s, 1.2, base + 0.3, base + 1.9, dark)
+        for off in (-0.4, 0.4):
+            (x, z), _ = point_at(lines[0.1], s + off)
+            mesh.box((x, base + 1.45, z), (0.07, 2.3, 0.07), white)
+    mesh.build()
+
+    roof = Mesh(f"{sector['id']}_camarote_cobertura")
+    near, far = part(-4.2), part(2.6)
+    count = min(len(near), len(far))
+    ribbon(roof, near[:count], far[:count], base + 3.6, slab)
+    ribbon(roof, near[:count], far[:count], base + 3.9, slab)
+    for a, b in segments(near):
+        wall(roof, [a], [b], base + 3.6, base + 3.95, white)
+        wall(roof, [a], [b], base + 3.95, base + 4.2, red)
+    cross_strips(roof, portion(lines[-4.2], info["from"], info["to"]), 4.0, 4.4, base + 3.4, 0.22, 0.2, white)
+    roof.build()
+
+
 def build_rim(sector, white):
     """Arremate no topo do muro: colunetas e viga contínua."""
     total = sector["rows"] * sector["rowDepth"]
