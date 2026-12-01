@@ -149,7 +149,10 @@ def build_sector(sector):
         build_canopy(sector, white)
     if sector.get("press"):
         build_press(sector, white, dark)
-    build_rim(sector, white)
+    if sector.get("boxes"):
+        build_boxes(sector, white, dark)
+    else:
+        build_rim(sector, white)
 
 
 def portion(line, start, end, step=3.0):
