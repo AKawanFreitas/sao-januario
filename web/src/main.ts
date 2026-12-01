@@ -1,10 +1,15 @@
+import '@fontsource-variable/archivo'
+import '@fontsource/yeseva-one'
+import './style.css'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { fovFor, ease, nearestSeat, neighbor } from './camera'
+import { createIntro } from './intro'
 import { damp, flightLift, flightMs, glide } from './motion'
 import { formatRoute, parseRoute, type Route } from './route'
 import { createScene } from './scene'
 import { parseSeatData, seatLabel, type Seat } from './seats'
+import { sectorColor } from './theme'
 import { drag, eyePosition, initialLook, isTap, type Look } from './view'
 
 type Screen = Route['screen']
@@ -16,6 +21,9 @@ type Flight = {
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const canvas = $<HTMLCanvasElement>('canvas')
 const title = $('title')
+const hint = $('hint')
+const bar = $('bar')
+const dock = $('dock')
 const back = $<HTMLButtonElement>('back')
 const sectorList = $('sectors')
 const picker = $<HTMLFormElement>('picker')
@@ -23,13 +31,22 @@ const moves = $('moves')
 const tip = $('tip')
 const rowSelect = $<HTMLSelectElement>('row')
 const numberSelect = $<HTMLSelectElement>('number')
+const introScreen = $('intro')
+const intro = createIntro(introScreen, [canvas, bar, dock])
+
+/** Nome do lugar em destaque e, embaixo, o que dá para fazer. */
+function setTitle(name: string, help: string) {
+  title.textContent = name
+  hint.textContent = help
+}
 
 async function start() {
   const response = await fetch('seats.json')
   if (!response.ok) throw new Error(`seats.json: ${response.status}`)
   const data = parseSeatData(await response.json())
   const { scene, camera, renderer, seats } = await createScene(canvas, data, (fraction) => {
-    title.textContent = `Carregando o estádio… ${Math.round(fraction * 100)}%`
+    hint.textContent = `Carregando o estádio, ${Math.round(fraction * 100)}%`
+    intro.progress(fraction)
   })
 
   const controls = new OrbitControls(camera, canvas)
@@ -84,6 +101,8 @@ async function start() {
     const { clientWidth: width, clientHeight: height } = canvas
     renderer.setSize(width, height, false)
     camera.aspect = width / height
+    // O menu cobre o pé da tela: sobe o centro da imagem para o que importa ficar à vista.
+    camera.setViewOffset(width, height, 0, dock.offsetHeight / 2.4, width, height)
     updateLens()
   }
 
@@ -136,6 +155,8 @@ async function start() {
     sectorList.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
       const active = next === 'sector' ? b.dataset.id === sectorId : b.dataset.id === next
       b.setAttribute('aria-pressed', String(active))
+      // No celular o menu desliza: mantém o setor atual visível.
+      if (active) b.scrollIntoView({ block: 'nearest', inline: 'center' })
     })
   }
 
@@ -145,7 +166,8 @@ async function start() {
     seats.focus(null)
     showRoofs(true)
     resize()
-    title.textContent = 'Arraste para girar, role ou pince para aproximar. Toque num setor.'
+    setTitle('São Januário', 'Arraste para girar e toque num setor')
+    resize()
     const target = new THREE.Vector3(8, 0, 0)
     const offset = new THREE.Vector3(-185, 108, 0).multiplyScalar(widen())
     flyToOrbit(target.clone().add(offset), target)
@@ -158,7 +180,7 @@ async function start() {
     seats.focus(null)
     showRoofs(true)
     resize()
-    title.textContent = 'Fachada · arraste para girar, role ou pince para aproximar'
+    setTitle('Fachada', 'Arraste para girar, role ou pince para aproximar')
     const distance = 62 * Math.max(1, 1.5 / camera.aspect)
     const target = new THREE.Vector3(3, 9, -77)
     flyToOrbit(new THREE.Vector3(3, 9 + distance * 0.16, -77 - distance), target)
@@ -176,11 +198,11 @@ async function start() {
     sectorId = id
     showControls('sector')
     highlight(null)
-    seats.focus(id)
+    seats.focus(id, sectorColor(id))
     showRoofs(false)
     resize()
     const sector = sectorOf(id)!
-    title.textContent = `${sector.name}: toque num lugar ou escolha abaixo`
+    setTitle(sector.name, 'Toque num lugar ou escolha abaixo')
 
     const own = seatsOf(id)
     const rows = [...new Set(own.map((s) => s.row))]
@@ -216,7 +238,7 @@ async function start() {
     zoom = shownZoom = 1
     spin = { yaw: 0, pitch: 0 }
     resize()
-    title.textContent = `${seatLabel(data, seat)} · arraste para olhar`
+    setTitle(seatLabel(data, seat), 'Sua vista. Arraste para olhar em volta')
     // Subir/descer fileira vira trocar de camarote.
     const rowName = sectorOf(seat.sector)!.rowName
     $('up').textContent = rowName ? `Próximo ${rowName.toLowerCase()}` : 'Subir fileira'
@@ -366,6 +388,7 @@ async function start() {
     ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, 1], ArrowRight: [0, -1],
   }
   window.addEventListener('keydown', (e) => {
+    if (!introScreen.hidden && !introScreen.classList.contains('leaving')) return
     if (e.target instanceof HTMLSelectElement) return
     if (e.key === 'Escape' && screen !== 'stadium') goBack()
     const step = keys[e.key]
@@ -395,6 +418,10 @@ async function start() {
     button.type = 'button'
     button.dataset.id = id
     button.textContent = label
+    if (route.screen === 'sector') {
+      button.dataset.color = ''
+      button.style.setProperty('--swatch', sectorColor(id))
+    }
     button.addEventListener('click', () => go(route))
     return button
   }
@@ -418,6 +445,8 @@ async function start() {
   camera.position.set(-260, 170, 60)
   camera.lookAt(8, 0, 0)
   render()
+
+  intro.ready()
 
   const meter = $('fps')
   const measuring = new URLSearchParams(location.search).has('fps')
@@ -474,5 +503,6 @@ async function start() {
 
 start().catch((error) => {
   console.error(error)
-  title.textContent = 'Não foi possível carregar o estádio. Recarregue a página.'
+  setTitle('Não foi possível carregar o estádio', 'Recarregue a página.')
+  intro.fail()
 })
