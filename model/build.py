@@ -163,3 +163,19 @@ def build_players(length, width):
     ball = bpy.context.object
     ball.name = "bola"
     ball.data.materials.append(material("bola", (0.9, 0.9, 0.9), 0.4))
+
+
+def wall(mesh, a, b, bottom, top, mat):
+    """Parede vertical ao longo de uma linha (a e b são a mesma linha, em alturas diferentes)."""
+    for (ax, az), (bx, bz) in zip(a, b):
+        mesh.add([(ax, bottom, az), (bx, bottom, bz), (bx, top, bz), (ax, top, az)], [(0, 1, 2, 3)], mat)
+
+
+def segments(line):
+    return list(zip(line, line[1:]))
+
+
+def ribbon(mesh, inner, outer, y, mat):
+    """Piso horizontal entre duas linhas paralelas."""
+    for (a, b), (c, d) in zip(segments(inner), segments(outer)):
+        mesh.add([(a[0], y, a[1]), (b[0], y, b[1]), (d[0], y, d[1]), (c[0], y, c[1])], [(0, 1, 2, 3)], mat)
