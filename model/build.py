@@ -179,3 +179,72 @@ def ribbon(mesh, inner, outer, y, mat):
     """Piso horizontal entre duas linhas paralelas."""
     for (a, b), (c, d) in zip(segments(inner), segments(outer)):
         mesh.add([(a[0], y, a[1]), (b[0], y, b[1]), (d[0], y, d[1]), (c[0], y, c[1])], [(0, 1, 2, 3)], mat)
+
+
+def build_sector(sector):
+    sid = sector["id"]
+    front, depth, rise, rows = sector["front"], sector["rowDepth"], sector["rowRise"], sector["rows"]
+    total = rows * depth
+
+    steps = Mesh(f"{sid}_degraus")
+    tones = (material("concreto_a", (0.30, 0.29, 0.27)), material("concreto_b", (0.36, 0.35, 0.33)))
+    for row in range(rows):
+        top = sector["baseHeight"] + row * rise
+        near, far = offset_path(front, row * depth), offset_path(front, (row + 1) * depth)
+        ribbon(steps, near, far, top, tones[row % 2])
+        bottom = 0 if row == 0 else top - rise
+        for a, b in segments(near):
+            wall(steps, [a], [b], bottom, top, tones[row % 2])
+    top = sector["baseHeight"] + (rows - 1) * rise
+    for end in (0, -1):  # fecha as laterais do setor
+        for row in range(rows):
+            a = offset_path(front, row * depth)[end]
+            b = offset_path(front, (row + 1) * depth)[end]
+            wall(steps, [a], [b], 0, sector["baseHeight"] + row * rise, tones[0])
+    steps.build()
+
+    back = offset_path(front, total)
+    outer = Mesh(f"{sid}_muro")
+    white = material("muro", (0.62, 0.61, 0.57))
+    for a, b in segments(back):
+        wall(outer, [a], [b], 0, top + 1.4, white)
+    dark = material("vao", (0.06, 0.06, 0.06))
+    outside = offset_path(front, total + 0.05)
+    length = path_length(outside)
+    for i in range(int(length / 4.5)):
+        (a, _), (b, _) = point_at(outside, i * 4.5 + 1.2), point_at(outside, i * 4.5 + 3.2)
+        wall(outer, [a], [b], 0.4, 3.6, dark)
+    outer.build()
+
+    fence = Mesh(f"{sid}_grade")
+    metal = material("grade", (0.05, 0.05, 0.05), 0.5)
+    height = sector["fence"]["height"]
+    line = offset_path(front, -sector["fence"]["distance"])
+    length = path_length(line)
+    for i in range(int(length / 0.18) + 1):
+        (x, z), _ = point_at(line, i * 0.18)
+        fence.box((x, height / 2, z), (0.03, height, 0.03), metal)
+    for y in (height, height / 2):
+        for a, b in segments(line):
+            wall(fence, [a], [b], y - 0.04, y + 0.04, metal)
+    fence.build()
+
+    info = sector["roof"]
+    if info:
+        roof = Mesh(f"{sid}_cobertura")
+        slab = material("cobertura", (0.55, 0.55, 0.52))
+        near, far = offset_path(front, total - info["depth"]), offset_path(front, total + 1.5)
+        for y in (info["height"], info["height"] + 0.35):
+            ribbon(roof, near, far, y, slab)
+        for a, b in segments(near):
+            wall(roof, [a], [b], info["height"], info["height"] + 0.9, white)
+        length = path_length(near)
+        for i in range(int(length / 6) + 1):
+            s = min(i * 6, length)
+            (x0, z0), (nx, nz) = point_at(near, s)
+            span = info["depth"] + 1.5
+            end = (x0 + nx * span, z0 + nz * span)
+            px, pz = -nz * 0.18, nx * 0.18
+            beam = [(x0 - px, z0 - pz), (end[0] - px, end[1] - pz), (end[0] + px, end[1] + pz), (x0 + px, z0 + pz)]
+            roof.add([(x, info["height"] + 0.7, z) for x, z in beam], [(0, 1, 2, 3)], white)
+        roof.build()
