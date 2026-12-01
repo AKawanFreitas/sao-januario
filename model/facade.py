@@ -93,3 +93,19 @@ def finial(mesh, c, u, h, front, size=1.0):
     block(mesh, u - 0.28 * size, u + 0.28 * size, h + 1.75 * size, h + 1.95 * size, front - 0.14, c["branco"],
           front - 0.7 * size)
     disc(mesh, u, h + 2.35 * size, 0.13 * size, 0.45 * size, front - 0.3, c["branco"], front - 0.55 * size, 8)
+
+
+def outline_from_model(points):
+    """Meio contorno da maquete (lado esquerdo, até o eixo) espelhado para o lado direito."""
+    left = [from_model(px, py) for px, py in points]
+    return left + [(-u, h) for u, h in reversed(left[:-1])]
+
+
+def trim(mesh, c, outline, front, width=0.28):
+    """Moldura branca ao longo de um contorno aberto."""
+    for (u0, h0), (u1, h1) in zip(outline, outline[1:]):
+        du, dh = u1 - u0, h1 - h0
+        length = math.hypot(du, dh) or 1
+        nu, nh = -dh / length * width, du / length * width
+        prism(mesh, [(u0, h0), (u1, h1), (u1 + nu, h1 + nh), (u0 + nu, h0 + nh)], front - 0.4, front + 0.18,
+              c["branco"])
