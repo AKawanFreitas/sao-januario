@@ -135,6 +135,15 @@ def _in_column(depth, along, columns, positions):
     return any(abs(along - p) <= columns["size"] / 2 + 1e-9 for p in positions)
 
 
+def _ticket(sector, row, along):
+    """Setor do ingresso de um lugar: o da área que o contém ou o da arquibancada."""
+    for area in sector.get("areas", []):
+        first, last = area.get("rows", (1, sector["rows"]))
+        if first <= row <= last and area["from"] <= along < area["to"]:
+            return area["ticket"]
+    return sector.get("ticket", sector["id"])
+
+
 def build_seats(config):
     validate(config)
     seats = []
