@@ -52,3 +52,10 @@ def validate(config):
         _group(sector, "fence", ("distance", "height"))
         _group(sector, "roof", ("height", "depth"), optional=True)
         _group(sector, "aisle", ("every", "width"), optional=True)
+
+
+def load_config(path):
+    with open(path, encoding="utf-8") as file:
+        config = json.load(file)
+    validate(config)
+    return config
