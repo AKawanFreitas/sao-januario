@@ -15,4 +15,8 @@ describe('seats', () => {
     expect(() => parseSeatData({ ...raw, stands: undefined })).toThrow(/stands/))
   it('monta o rótulo com o setor do ingresso', () =>
     expect(seatLabel(parseSeatData(raw), raw.seats[0])).toBe('VIP F3 L12'))
+  it('chama o camarote pelo número', () => {
+    const data = parseSeatData({ ...raw, sectors: [{ id: 'vip', name: 'Camarote', rowName: 'Camarote' }] })
+    expect(seatLabel(data, raw.seats[0])).toBe('Camarote 3 · L12')
+  })
 })
