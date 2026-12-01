@@ -18,7 +18,8 @@
       "areas": [{ "ticket": "tribuna", "from": 52.0, "to": 61.5, "rows": [13, 16] }]
     },
     {
-      "id": "curva", "name": "Arquibancada (curva)", "seated": false,
+      "id": "curva", "name": "Curva", "seated": false, "ticket": "arquibancada",
+      "areas": [{ "ticket": "vip", "from": 0.0, "to": 34.0 }],
       "front": [[59.7, -46.9], [70.6, -46.0], [79.2, -39.8], [85.5, -33.3], [89.6, -25.9], [92.2, -16.7],
                 [92.9, -6.1], [92.5, 11.1], [90.1, 20.8], [85.7, 29.0], [79.0, 36.5], [73.2, 39.9],
                 [62.5, 43.2], [50.8, 44.2]],
