@@ -1,8 +1,10 @@
+import { armHalfWidth } from './cross'
+
 export type SeatTone = 'black' | 'white' | 'red'
 
-/** Cruz de malta em coordenadas de -1 a 1: braços que alargam do centro para a ponta. */
+/** Cruz pátea em coordenadas de -1 a 1, com a mesma forma da cruz desenhada na intro. */
 function cross(a: number, b: number): boolean {
-  const arm = (long: number, short: number) => long <= 1 && short <= 0.16 + 0.55 * long
+  const arm = (long: number, short: number) => long <= 1 && short <= armHalfWidth(long)
   return arm(Math.abs(a), Math.abs(b)) || arm(Math.abs(b), Math.abs(a))
 }
 
