@@ -6,8 +6,8 @@ import type { Seat, SeatData } from './seats'
 
 export const SELECTED_COLOR = new THREE.Color(0xffd21f)
 const TONES = {
-  black: new THREE.Color(0x1c1c1c),
-  white: new THREE.Color(0xd8d8d8),
+  black: new THREE.Color(0x151515),
+  white: new THREE.Color(0xe6e6e6),
   red: new THREE.Color(0xb01818),
 }
 
