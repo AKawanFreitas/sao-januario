@@ -8,6 +8,16 @@
       "aisle": { "every": 14.0, "width": 1.2 },
       "fence": { "distance": 2.5, "height": 2.2 },
       "roof": { "height": 12.0, "depth": 9.0 }
+    },
+    {
+      "id": "curva", "name": "Arquibancada (curva)", "seated": false,
+      "front": [[59.7, -46.9], [70.6, -46.0], [79.2, -39.8], [85.5, -33.3], [89.6, -25.9], [92.2, -16.7],
+                [92.9, -6.1], [92.5, 11.1], [90.1, 20.8], [85.7, 29.0], [79.0, 36.5], [73.2, 39.9],
+                [62.5, 43.2], [50.8, 44.2]],
+      "rows": 24, "rowDepth": 0.8, "rowRise": 0.4, "baseHeight": 2.0, "seatSpacing": 0.6,
+      "aisle": { "every": 19.35, "width": 1.2 },
+      "fence": { "distance": 2.0, "height": 2.2 },
+      "roof": null
     }
   ]
 }
