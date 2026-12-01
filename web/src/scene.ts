@@ -71,7 +71,10 @@ export async function createScene(canvas: HTMLCanvasElement, data: SeatData) {
   scene.fog = new THREE.Fog(0x9fc6e8, 600, 1100)
   const sun = new THREE.DirectionalLight(0xffffff, 1.8)
   sun.position.set(-40, 90, 60)
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x666660, 1.6), sun, gltf.scene)
+  // Luz do lado da rua, para a fachada não ficar na sombra.
+  const street = new THREE.DirectionalLight(0xfff2dd, 1.5)
+  street.position.set(-20, 45, -90)
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x666660, 1.6), sun, street, gltf.scene)
 
   const seats = buildSeats(data)
   scene.add(...seats.meshes)
