@@ -39,6 +39,9 @@
   se mexe. Conferidos: cores, chegada pelos dois lados, azulejos acendendo sob o mouse, celular
   emulado e entrada no estádio. Fluidez em celular de verdade não foi medida.
 
+- Social com CRVG: conferida de cima. O brasão foi tirado das duas fachadas a pedido do dono do projeto;
+  o navegador pode guardar o modelo antigo em cache, então recarregue sem cache (Ctrl+Shift+R).
+
 ## Reprovado pelo dono do projeto antes desta versão
 - Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
 
