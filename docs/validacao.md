@@ -12,6 +12,9 @@
 - Fachada: conferidas a vista de frente, o zoom pela rolagem e o giro lateral. Falta a
   avaliação do dono do projeto.
 
+- Gramado, jogadores, redes, bancos e camarotes: conferidos na vista geral, na curva e em
+  um lugar da Social. Falta a avaliação do dono do projeto.
+
 ## Reprovado pelo dono do projeto antes desta versão
 - Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
 
