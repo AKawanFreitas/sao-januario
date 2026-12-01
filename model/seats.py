@@ -124,6 +124,17 @@ def _in_gap(row, along, gaps):
     return any(row <= g["rows"] and abs(along - g["along"]) <= g["width"] / 2 for g in gaps)
 
 
+def column_positions(front_length, every):
+    """Posições das colunas da cobertura, medidas ao longo da frente."""
+    return [every / 2 + i * every for i in range(math.ceil(front_length / every)) if every / 2 + i * every < front_length]
+
+
+def _in_column(depth, along, columns, positions):
+    if not columns or abs(depth - columns["depth"]) > columns["size"] / 2 + 1e-9:
+        return False
+    return any(abs(along - p) <= columns["size"] / 2 + 1e-9 for p in positions)
+
+
 def build_seats(config):
     validate(config)
     seats = []
