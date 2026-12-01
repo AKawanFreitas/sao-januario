@@ -40,3 +40,44 @@ def ball(mesh, center, rx, ry, rz, mat, rings=6):
     faces = [(j * SIDES + i, j * SIDES + (i + 1) % SIDES, (j + 1) * SIDES + (i + 1) % SIDES, (j + 1) * SIDES + i)
              for j in range(rings) for i in range(SIDES)]
     mesh.add(points, faces, mat)
+
+
+def figure(name, shirt, shorts, socks, sash, stride):
+    """Jogador de 1,80 m virado para +x; `stride` abre as pernas em corrida."""
+    mesh = Mesh(name)
+    skin = material("pele", (0.35, 0.17, 0.09), 0.7)
+    hair = material("cabelo", (0.02, 0.012, 0.006), 0.8)
+    boot = material("chuteira", (0.015, 0.015, 0.015), 0.4)
+    for side in (-1, 1):
+        step = side * stride
+        hip = (0, 0.93, side * 0.095)
+        knee = (step * 0.55 + abs(stride) * 0.12, 0.52, side * 0.11)
+        ankle = (step, 0.09, side * 0.115)
+        tube(mesh, hip, knee, 0.082, 0.058, skin)
+        tube(mesh, hip, ((hip[0] + knee[0]) / 2, (hip[1] + knee[1]) / 2 + 0.04, side * 0.103), 0.098, 0.086, shorts)
+        tube(mesh, knee, ankle, 0.06, 0.042, socks)
+        ball(mesh, (ankle[0] + 0.06, 0.055, ankle[2]), 0.14, 0.055, 0.065, boot, 4)
+    tube(mesh, (0, 0.86, 0), (0, 1.02, 0), 0.165, 0.15, shorts)
+    tube(mesh, (0, 1.0, 0), (0.01, 1.44, 0), 0.15, 0.19, shirt)
+    ball(mesh, (0.01, 1.44, 0), 0.155, 0.085, 0.225, shirt, 4)
+    if sash:
+        for x in (0.185, -0.16):
+            mesh.add([(x, 1.46, -0.17), (x, 1.46, -0.07), (x * 0.9, 1.02, 0.15), (x * 0.9, 1.02, 0.05)],
+                     [(0, 1, 2, 3)], sash)
+    for side in (-1, 1):
+        shoulder = (0, 1.42, side * 0.22)
+        elbow = (-side * stride * 0.45, 1.13, side * 0.29)
+        hand = (-side * stride * 0.55 + abs(stride) * 0.25, 0.87 + abs(stride) * 0.2, side * 0.31)
+        tube(mesh, shoulder, ((shoulder[0] + elbow[0]) / 2, 1.28, side * 0.26), 0.068, 0.052, shirt)
+        tube(mesh, shoulder, elbow, 0.05, 0.038, skin)
+        tube(mesh, elbow, hand, 0.037, 0.028, skin)
+        ball(mesh, hand, 0.035, 0.045, 0.03, skin, 4)
+    tube(mesh, (0.01, 1.47, 0), (0.015, 1.56, 0), 0.055, 0.05, skin)
+    ball(mesh, (0.02, 1.665, 0), 0.105, 0.125, 0.095, skin)
+    ball(mesh, (0.0, 1.715, 0), 0.115, 0.085, 0.105, hair, 4)
+    obj = mesh.build()
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    data = obj.data
+    bpy.data.objects.remove(obj)
+    return data
