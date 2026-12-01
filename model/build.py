@@ -113,7 +113,7 @@ def build_sector(sector):
     outer = Mesh(f"{sid}_muro")
     white = material("muro", (0.62, 0.61, 0.57))
     for a, b in segments(back):
-        wall(outer, [a], [b], 0, top + 1.4, white)
+        wall(outer, [a], [b], 0, top + (0.4 if sector.get("boxes") else 1.4), white)
     dark = material("vao", (0.06, 0.06, 0.06))
     outside = offset_path(front, total + 0.05)
     length = path_length(outside)
