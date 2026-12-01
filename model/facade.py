@@ -71,3 +71,25 @@ def window(mesh, c, u, h0, h1, width, front, round_top=False, columns=2, rows=3)
     for i in range(1, rows + 1):
         y = h0 + i * (h1 - h0) / (rows + 1)
         block(mesh, u - half, u + half, y - 0.035, y + 0.035, front + 0.15, c["branco"])
+
+
+def balcony(mesh, c, u, h, width, front, depth):
+    """Sacada com laje, balaústres, corrimão e mísulas."""
+    half = width / 2
+    block(mesh, u - half, u + half, h - 0.28, h, front + depth, c["branco"])
+    block(mesh, u - half, u + half, h + 0.92, h + 1.1, front + depth, c["branco"])
+    count = max(2, int(width / 0.42))
+    for i in range(count + 1):
+        x = u - half + 0.1 + i * (width - 0.2) / count
+        block(mesh, x - 0.08, x + 0.08, h, h + 0.95, front + depth - 0.05, c["branco"], front + depth - 0.22)
+    for x in (u - half + 0.45, u + half - 0.45):
+        block(mesh, x - 0.22, x + 0.22, h - 0.95, h - 0.28, front + depth * 0.6, c["branco"])
+
+
+def finial(mesh, c, u, h, front, size=1.0):
+    """Pináculo em forma de urna."""
+    block(mesh, u - 0.42 * size, u + 0.42 * size, h, h + 0.7 * size, front, c["branco"], front - 0.84 * size)
+    disc(mesh, u, h + 1.25 * size, 0.46 * size, 0.58 * size, front - 0.12, c["creme"], front - 0.72 * size, 12)
+    block(mesh, u - 0.28 * size, u + 0.28 * size, h + 1.75 * size, h + 1.95 * size, front - 0.14, c["branco"],
+          front - 0.7 * size)
+    disc(mesh, u, h + 2.35 * size, 0.13 * size, 0.45 * size, front - 0.3, c["branco"], front - 0.55 * size, 8)
