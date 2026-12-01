@@ -222,4 +222,5 @@ def build_seats(config):
                               "row": row, "number": number, "x": round(x, 2), "y": round(y, 2),
                               "z": round(z, 2), "eye": round(y + eye, 2),
                               "rot": round(math.atan2(nx, nz), 4), "along": round(along, 2)})
+        seats += _box_seats(sector)
     return seats
