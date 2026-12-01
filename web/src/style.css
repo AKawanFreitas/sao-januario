@@ -26,6 +26,8 @@ button:active { transform: scale(.96); }
 select { cursor: pointer; }
 option { color: var(--black); }
 :focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+#leave { background: transparent; border-color: rgb(255 255 255 / .55); }
+#leave:hover { background: rgb(255 255 255 / .16); }
 button.primary { background: var(--red); border-color: var(--red); }
 button.primary:hover { background: #e0173a; }
 button:disabled { opacity: .45; cursor: default; }
@@ -38,7 +40,7 @@ button:disabled { opacity: .45; cursor: default; }
 }
 #bar h2 { margin: 0; font: 400 1.3rem/1.15 var(--display); padding-left: 6px; }
 #bar p { margin: 2px 0 0; padding-left: 6px; color: var(--muted); font-size: .84rem; }
-#back { width: 42px; padding: 0; display: grid; place-items: center; flex: none; }
+#back { padding: 0 16px 0 10px; display: flex; align-items: center; gap: 4px; flex: none; }
 #back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Menu */

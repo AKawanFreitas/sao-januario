@@ -18,8 +18,9 @@
 
   <canvas id="canvas"></canvas>
   <header id="bar">
-    <button id="back" type="button" aria-label="Voltar" hidden>
+    <button id="back" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span id="back-label">Voltar</span>
     </button>
     <div aria-live="polite">
       <h2 id="title">São Januário</h2>
@@ -30,6 +31,7 @@
 
   <footer id="dock">
     <form id="picker" hidden>
+      <button id="leave" type="button">Sair do setor</button>
       <select id="row" aria-label="Fileira"></select>
       <select id="number" aria-label="Lugar"></select>
       <button type="submit" class="primary">Ver a vista</button>
