@@ -344,3 +344,13 @@ def build_body(c):
     mesh.box((MIDDLE, 0.02, FACE - 3.5), (HALF * 2 + 8, 0.06, 7), material("calcada", (0.30, 0.29, 0.27)))
     mesh.box((MIDDLE, 0.0, FACE - 12), (HALF * 2 + 30, 0.04, 10), material("rua", (0.045, 0.045, 0.05)))
     mesh.build()
+
+
+def build_facade():
+    c = colors()
+    build_body(c)
+    build_central(c)
+    build_tiles(c)
+    build_wings(c)
+    build_gate(c)
+    build_flags(c)
