@@ -7,7 +7,7 @@
       "rows": 18, "rowDepth": 0.8, "rowRise": 0.4, "baseHeight": 1.5, "seatSpacing": 0.5,
       "aisle": { "every": 12.611, "width": 1.2 },
       "fence": { "distance": 2.5, "height": 2.2 },
-      "roof": { "height": 11.5, "depth": 9.0 }
+      "roof": { "height": 11.5, "depth": 9.0, "columns": { "every": 11.35, "depth": 9.2, "size": 0.45 } }
     },
     {
       "id": "curva", "name": "Arquibancada (curva)", "seated": false,
