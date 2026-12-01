@@ -33,14 +33,14 @@ function buildSeats(data: SeatData) {
   const place: { mesh: THREE.InstancedMesh; slot: number }[] = new Array(data.seats.length)
   const matrix = new THREE.Matrix4()
 
-  for (const sector of data.sectors) {
-    const own = data.seats.map((seat, i) => [seat, i] as [Seat, number]).filter(([s]) => s.sector === sector.id)
+  for (const stand of data.stands) {
+    const own = data.seats.map((seat, i) => [seat, i] as [Seat, number]).filter(([s]) => s.stand === stand.id)
     const mesh = new THREE.InstancedMesh(
-      sector.seated ? chair() : stepMark(), new THREE.MeshLambertMaterial(), own.length)
+      stand.seated ? chair() : stepMark(), new THREE.MeshLambertMaterial(), own.length)
     own.forEach(([seat, index], slot) => {
       matrix.makeRotationY(seat.rot).setPosition(seat.x, seat.y, seat.z)
       mesh.setMatrixAt(slot, matrix)
-      const tone = seatColor(seat.sector, seat.along, sector.frontLength ?? 100, seat.row, sector.rows ?? 20)
+      const tone = seatColor(seat.stand, seat.along, stand.frontLength, seat.row, stand.rows)
       colors[index] = TONES[tone]
       mesh.setColorAt(slot, colors[index])
       place[index] = { mesh, slot }
