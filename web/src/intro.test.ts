@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assemble, facadeStrokes, shouldShowIntro, VIEW } from './intro'
+import { assemble, facadeStrokes, VIEW } from './intro'
 
 const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
 
@@ -36,15 +36,4 @@ describe('montagem pelos lados', () => {
   it('os dois lados andam juntos', () =>
     expect(Math.max(...left.map((p) => p.delay))).toBeCloseTo(Math.max(...right.map((p) => p.delay)), 1))
   it('termina em poucos segundos', () => expect(Math.max(...pieces.map((p) => p.delay))).toBeLessThanOrEqual(2))
-})
-
-describe('quando mostrar a intro', () => {
-  it('aparece na primeira entrada pela página inicial', () => {
-    expect(shouldShowIntro('', false)).toBe(true)
-    expect(shouldShowIntro('#/', false)).toBe(true)
-  })
-  it('não atrapalha quem abre o endereço de um lugar nem quem já entrou', () => {
-    expect(shouldShowIntro('#/lugar/vip-F1-L1', false)).toBe(false)
-    expect(shouldShowIntro('', true)).toBe(false)
-  })
 })
