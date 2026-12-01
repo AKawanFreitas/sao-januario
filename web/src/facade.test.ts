@@ -36,17 +36,11 @@ describe('cores da fachada', () => {
     for (const kind of ['parede', 'vidro', 'azulejo']) expect(kinds.has(kind as never)).toBe(true)
     for (const { d } of filled) expect(d.endsWith('Z'), d).toBe(true)
   })
-  it('traz o brasão sobre o painel de azulejos, com escudo, navio e cruz', () => {
-    const crest = facadeStrokes().filter((s) => s.part === 'brasao')
-    expect(crest.length).toBeGreaterThanOrEqual(6)
-    expect(crest.some((s) => s.fill === 'preto')).toBe(true)
-    expect(crest.some((s) => s.fill === 'rubro')).toBe(true)
-    // Fica sobre o painel (x de 475 a 581, y de 168 a 330).
-    for (const { d } of crest) {
-      const values = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
-      values.forEach((v, i) => (i % 2 === 0 ? expect(v).toBeGreaterThan(470) : expect(v).toBeGreaterThan(160)))
-      values.forEach((v, i) => (i % 2 === 0 ? expect(v).toBeLessThan(586) : expect(v).toBeLessThan(335)))
-    }
+  it('não leva brasão: o painel de azulejos tem só o medalhão', () => {
+    expect(facadeStrokes().some((p) => (p.part as string) === 'brasao')).toBe(false)
+    const panel = facadeStrokes().filter((p) => p.part === 'azulejo' && !p.fill)
+    // O medalhão oval do centro, desenhado em linha.
+    expect(panel.some((p) => p.d.startsWith('M508 214') || p.d.includes('M508 214'))).toBe(true)
   })
   it('desenha as três bandeiras com as cores de verdade', () => {
     const flags = facadeStrokes().filter((s) => s.part === 'bandeira' && s.fill)
