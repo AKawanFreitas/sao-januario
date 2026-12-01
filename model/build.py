@@ -380,6 +380,11 @@ def build_clubhouse():
         x = x0 + 2.5 + i * 5
         for y in (2.4, 6.2):
             house.box((x, y, z_face - 0.3 if abs(x - middle) < 9 else z_face), (1.8, 2.4, 0.2), glass)
+    for i in range(int(length / 6) + 1):
+        x = x0 + i * 6
+        for z in (z_face, z_back):
+            house.box((x, 10.6, z), (0.7, 1.6, 0.7), white)
+            house.box((x, 11.8, z), (0.3, 0.8, 0.3), white)
     house.build()
 
 
