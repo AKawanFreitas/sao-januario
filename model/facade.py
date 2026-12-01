@@ -281,3 +281,20 @@ def build_wings(c):
     for u, kind in wing_bays(HALF, 8):
         wing_bay(mesh, c, u, kind)
     mesh.build()
+
+
+def build_gate(c):
+    """Grade de ferro com os dois medalhões vermelhos e as luminárias."""
+    mesh = Mesh("portao")
+    half = from_model(662, 0)[0]
+    for i in range(int(half * 2 / 0.28) + 1):
+        u = -half + i * 0.28
+        block(mesh, u - 0.025, u + 0.025, 0.1, 2.0 + 0.35 * math.cos(u / half * math.pi), 1.85, c["ferro"], 1.8)
+    for h in (0.35, 1.7):
+        block(mesh, -half, half, h, h + 0.1, 1.9, c["ferro"], 1.78)
+    for u in (-half * 0.68, half * 0.68):
+        disc(mesh, u, 1.1, 0.55, 0.55, 1.95, c["vermelho"], 1.8)
+    for u in (-half * 0.4, half * 0.4):
+        block(mesh, u - 0.09, u + 0.09, 0, 3.3, 2.0, c["ferro"], 1.82)
+        disc(mesh, u, 3.55, 0.3, 0.38, 2.05, c["ferro"], 1.75, 8)
+    mesh.build()
