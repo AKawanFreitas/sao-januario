@@ -57,20 +57,23 @@ export function buildSeats(data: SeatData) {
     mesh.setColorAt(slot, color)
     mesh.instanceColor!.needsUpdate = true
   }
+  /** Cor de cada lugar agora: a pintura ou a do setor escolhido. */
+  const shown = [...colors]
   /** Tinge os lugares do setor escolhido com a cor dele; `null` volta à pintura normal. */
   const focus = (sector: string | null, tint = '#ffffff') => {
     const color = new THREE.Color(tint)
     data.seats.forEach((seat, i) => {
       const { mesh, slot } = place[i]
       const chosen = sector !== null && seat.sector === sector
-      mesh.setColorAt(slot, chosen ? colors[i].clone().lerp(color, 0.72) : colors[i])
+      shown[i] = chosen ? colors[i].clone().lerp(color, 0.72) : colors[i]
+      mesh.setColorAt(slot, shown[i])
     })
     for (const mesh of meshes) mesh.instanceColor!.needsUpdate = true
   }
   return {
     meshes,
     focus,
-    highlight: (index: number, on: boolean) => setColor(index, on ? SELECTED_COLOR : colors[index]),
+    highlight: (index: number, on: boolean) => setColor(index, on ? SELECTED_COLOR : shown[index]),
     seatIndex: (object: THREE.Object3D, instance: number) => indexOf.get(object)?.[instance],
   }
 }
