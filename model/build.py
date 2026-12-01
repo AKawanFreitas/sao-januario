@@ -40,7 +40,7 @@ def build_pitch(length, width):
     for x in (-hl, 0, hl):
         lines.strip((x, -hw), (x, hw), white)
     lines.arc((0, 0), 9.15, 0, math.tau, white)
-    lines.box((0, 0.02, 0), (0.25, 0.01, 0.25), white)
+    lines.box((0, 0.045, 0), (0.25, 0.01, 0.25), white)
     for side in (-1, 1):
         for depth, half in ((16.5, 20.16), (5.5, 9.16)):
             inner = side * (hl - depth)
@@ -48,7 +48,7 @@ def build_pitch(length, width):
             for z in (-half, half):
                 lines.strip((side * hl, z), (inner, z), white)
         spot = side * (hl - 11)
-        lines.box((spot, 0.02, 0), (0.25, 0.01, 0.25), white)
+        lines.box((spot, 0.045, 0), (0.25, 0.01, 0.25), white)
         opening = math.acos((16.5 - 11) / 9.15)
         middle = math.pi if side > 0 else 0
         lines.arc((spot, 0), 9.15, middle - opening, middle + opening, white, 24)

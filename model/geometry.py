@@ -48,7 +48,7 @@ class Mesh:
                   for sy in (-1, 1) for sx, sz in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
         self.add(points, FACES, mat)
 
-    def strip(self, start, end, mat, width=LINE, y=0.02):
+    def strip(self, start, end, mat, width=LINE, y=0.045):
         """Faixa plana no chão entre dois pontos (x, z)."""
         dx, dz = end[0] - start[0], end[1] - start[1]
         norm = math.hypot(dx, dz)
