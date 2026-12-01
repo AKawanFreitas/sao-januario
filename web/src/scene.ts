@@ -120,7 +120,8 @@ export async function createScene(
 
   const scene = new THREE.Scene()
   scene.background = skyTexture()
-  scene.fog = new THREE.Fog(0xcfe0ee, 600, 1100)
+  // A névoa tem a cor do horizonte do céu: o chão cinza some nela, sem formar uma borda.
+  scene.fog = new THREE.Fog(0xe3edf4, 500, 1100)
   const sun = new THREE.DirectionalLight(0xffffff, 1.8)
   sun.position.set(-40, 90, 60)
   // Luz do lado da rua, para a fachada não ficar na sombra.
