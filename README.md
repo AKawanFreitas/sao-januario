@@ -14,6 +14,12 @@ Ao abrir o site, uma intro monta a fachada com as cores dela (parede creme, mold
 azuis), com linhas entrando pelos dois lados; o fundo de cruzes páteas acende sob o mouse. A fachada leva as bandeiras (Brasil, Portugal e a do clube). Quem abre o endereço
 de um lugar cai nele depois de entrar. Créditos: desenvolvido por Antonio Kawan; o contorno do estádio é © colaboradores do OpenStreetMap (ODbL), citado na tela de intro. Fontes: Yeseva One e Archivo (licença OFL), instaladas junto com o projeto.
 
+## Publicação
+
+O site é estático e é publicado no GitHub Pages a cada push na `main` (`.github/workflows/pages.yml`):
+o fluxo roda os testes, constrói `web/` e publica o resultado. Endereço:
+https://akawanfreitas.github.io/sao-januario/
+
 ## Rodar o site
 
     npm --prefix web install
