@@ -24,6 +24,11 @@ repositório). As proporções do corpo central vêm da foto de uma maquete, e a
 fonte que cita 274 m de fachada, o que não foi conferido. O painel de azulejos é um desenho
 abstrato e não há escudo do clube.
 
+## Brasão e bandeiras (intro)
+O brasão e a bandeira do clube na intro são desenhos estilizados feitos à mão, a partir de uma foto da
+fachada mostrada pelo dono do projeto. São marcas do clube: se o site for publicado ou usado comercialmente,
+convém tratar o uso com o Vasco. O modelo 3D da fachada ainda não tem o brasão.
+
 ## Camarotes, gramado, jogadores e bancos
 - Camarotes no alto da curva (norte), de 0 a 108 m da linha da frente, conforme um mapa de
   setores mostrado pelo dono do projeto. Altura e arcada estimadas por fotos.
