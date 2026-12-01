@@ -18,7 +18,7 @@ from model.extras import build_corner_flags, build_dugouts, build_nets  # noqa: 
 from model.facade import build_facade  # noqa: E402
 from model.geometry import FACES, Mesh, material, to_blender  # noqa: E402
 from model.players import build_players  # noqa: E402
-from model.seats import build_seats, column_positions, load_config, offset_path, path_length, point_at  # noqa: E402
+from model.seats import at_depth, box_edges, box_floor, build_seats, column_positions, load_config, offset_path, path_length, point_at  # noqa: E402
 
 OUT = ROOT / "web" / "public"
 def build_pitch(length, width):
@@ -262,54 +262,72 @@ def build_press(sector, white, dark):
     mesh.build()
 
 
-def arched_opening(mesh, line, s, half, bottom, spring, mat):
-    """Vão em arco num muro, centrado a `s` metros da linha."""
-    (x, z), (nx, nz) = point_at(line, s)
-    tx, tz = -nz, nx
-    outline = [(-half, bottom)]
-    outline += [(-half * math.cos(math.pi * i / 10), spring + half * math.sin(math.pi * i / 10)) for i in range(11)]
-    outline += [(half, bottom)]
-    mesh.add([(x + tx * u, h, z + tz * u) for u, h in outline], [tuple(range(len(outline)))], mat)
-
-
 def build_boxes(sector, white, dark):
-    """Camarotes no alto da arquibancada: arcada envidraçada, guarda-corpo e marquise de beirada vermelha."""
+    """Camarotes em que se entra: piso, divisórias, arcada aberta para o campo, guarda-corpo e marquise."""
     front, info = sector["front"], sector["boxes"]
     total = sector["rows"] * sector["rowDepth"]
-    base = sector["baseHeight"] + sector["rows"] * sector["rowRise"] + 0.1
+    base = box_floor(sector)
+    deep, ceiling = 3.0, base + 3.4
     red = material("camarote_vermelho", (0.45, 0.02, 0.02))
     slab = material("camarote_laje", (0.55, 0.53, 0.47))
-    lines = {d: offset_path(front, total + d) for d in (-4.2, 0.0, 0.1, 0.16, 0.28, 2.6)}
-    part = lambda d: portion(lines[d], info["from"], info["to"])
+    floor = material("camarote_piso", (0.20, 0.13, 0.08), 0.5)
+    edges = box_edges(info)
+    first, last = edges[0], edges[-1]
+
+    def point(depth, along):
+        return at_depth(front, depth, along)[0]
+
+    def line(depth, a=first, b=last, step=1.2):
+        count = max(1, math.ceil((b - a) / step))
+        return [point(depth, a + (b - a) * i / count) for i in range(count + 1)]
 
     mesh = Mesh(f"{sector['id']}_camarotes")
-    for a, b in segments(part(0.28)):
-        wall(mesh, [a], [b], base, base + 3.5, white)
-    for a, b in segments(part(0.0)):  # guarda-corpo
-        wall(mesh, [a], [b], base + 0.9, base + 1.05, white)
-        wall(mesh, [a], [b], base - 0.05, base + 0.15, white)
-    end = min(info["to"], path_length(lines[0.0]))
-    for i in range(int((end - info["from"]) / 0.45)):
-        (a, _), (b, _) = (point_at(lines[0.0], info["from"] + i * 0.45 + d) for d in (0.0, 0.14))
-        wall(mesh, [a], [b], base + 0.15, base + 0.9, red if i % 4 == 0 else white)
-    opening = lines[0.16]
-    for i in range(int((min(info["to"], path_length(opening)) - info["from"]) / 3.2)):
-        s = info["from"] + 1.6 + i * 3.2
-        arched_opening(mesh, opening, s, 1.2, base + 0.3, base + 1.9, dark)
-        for off in (-0.4, 0.4):
-            (x, z), _ = point_at(lines[0.1], s + off)
-            mesh.box((x, base + 1.45, z), (0.07, 2.3, 0.07), white)
+    ribbon(mesh, line(total), line(total + deep), base, floor)
+    for a, b in segments(line(total + deep)):  # parede do fundo
+        wall(mesh, [a], [b], base - 0.5, ceiling, white)
+    for a, b in segments(line(total)):  # faixa sob o piso e corrimão
+        wall(mesh, [a], [b], base - 0.5, base - 0.05, white)
+        wall(mesh, [a], [b], base + 0.9, base + 0.95, white)
+    rails = int((last - first) / 0.35)
+    for i in range(rails + 1):
+        along = first + i * (last - first) / rails
+        x, z = point(total, along)
+        mesh.box((x, base + 0.45, z), (0.035, 0.9, 0.035), white)
+        if i % 4 == 0:
+            mesh.box((x, base - 0.27, z), (0.12, 0.3, 0.12), red)
+
+    for along in edges:
+        # Coluna da arcada e divisória entre camarotes vizinhos.
+        x, z = point(total + 0.1, along)
+        mesh.box((x, (base + ceiling) / 2, z), (0.22, ceiling - base, 0.22), white)
+        a, b = point(total + 0.9, along), point(total + deep, along)
+        wall(mesh, [a], [b], base, ceiling, white)
+    for start, end in zip(edges, edges[1:]):
+        # Arco: parede acima do vão, recortada em meia elipse.
+        points = []
+        for i in range(11):
+            t = i / 10
+            along = start + (end - start) * (0.5 - 0.5 * math.cos(math.pi * t))
+            x, z = point(total + 0.1, along)
+            points.append((x, base + 2.45 + 0.7 * math.sin(math.pi * t), z))
+        corners = [(x, ceiling, z) for x, z in (point(total + 0.1, end), point(total + 0.1, start))]
+        mesh.add(points + corners, [tuple(range(len(points) + 2))], white)
+        # Porta no fundo.
+        middle = (start + end) / 2
+        a, b = point(total + deep - 0.05, middle - 0.35), point(total + deep - 0.05, middle + 0.35)
+        wall(mesh, [a], [b], base, base + 2.2, dark)
     mesh.build()
 
+    # Teto e marquise ficam num objeto só, escondido na hora de escolher o lugar.
     roof = Mesh(f"{sector['id']}_camarote_cobertura")
-    near, far = part(-4.2), part(2.6)
-    count = min(len(near), len(far))
-    ribbon(roof, near[:count], far[:count], base + 3.6, slab)
-    ribbon(roof, near[:count], far[:count], base + 3.9, slab)
+    near, far = line(total - 4.2), line(total + deep + 0.4)
+    ribbon(roof, near, far, ceiling + 0.2, slab)
+    ribbon(roof, near, far, ceiling + 0.5, slab)
     for a, b in segments(near):
-        wall(roof, [a], [b], base + 3.6, base + 3.95, white)
-        wall(roof, [a], [b], base + 3.95, base + 4.2, red)
-    cross_strips(roof, portion(lines[-4.2], info["from"], info["to"]), 4.0, 4.4, base + 3.4, 0.22, 0.2, white)
+        wall(roof, [a], [b], ceiling + 0.2, ceiling + 0.55, white)
+        wall(roof, [a], [b], ceiling + 0.55, ceiling + 0.8, red)
+    ribbon(roof, line(total), line(total + deep), ceiling, white)
+    cross_strips(roof, line(total - 4.2), 4.0, 4.4, ceiling, 0.22, 0.2, white)
     roof.build()
 
 
