@@ -94,3 +94,10 @@ def point_at(points, distance):
             return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), _normal(a, b)
         distance -= length
     raise ValueError("linha vazia")
+
+
+def _in_aisle(along, aisle):
+    if not aisle:
+        return False
+    position = along % aisle["every"]
+    return min(position, aisle["every"] - position) < aisle["width"] / 2
