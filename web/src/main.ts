@@ -1,14 +1,16 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { ease, fovFor, nearestSeat, neighbor } from './camera'
+import { fovFor, ease, nearestSeat, neighbor } from './camera'
+import { damp, flightLift, flightMs, glide } from './motion'
+import { formatRoute, parseRoute, type Route } from './route'
 import { createScene } from './scene'
 import { parseSeatData, seatLabel, type Seat } from './seats'
 import { drag, eyePosition, initialLook, isTap, type Look } from './view'
 
-type Screen = 'stadium' | 'sector' | 'seat' | 'facade'
+type Screen = Route['screen']
 type Flight = {
   from: THREE.Vector3; to: THREE.Vector3; fromQ: THREE.Quaternion; toQ: THREE.Quaternion
-  start: number; ms: number; done: () => void
+  distance: number; start: number; ms: number; done: () => void
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -18,6 +20,7 @@ const back = $<HTMLButtonElement>('back')
 const sectorList = $('sectors')
 const picker = $<HTMLFormElement>('picker')
 const moves = $('moves')
+const tip = $('tip')
 const rowSelect = $<HTMLSelectElement>('row')
 const numberSelect = $<HTMLSelectElement>('number')
 
@@ -25,11 +28,16 @@ async function start() {
   const response = await fetch('seats.json')
   if (!response.ok) throw new Error(`seats.json: ${response.status}`)
   const data = parseSeatData(await response.json())
-  const { scene, camera, renderer, seats } = await createScene(canvas, data)
+  const { scene, camera, renderer, seats } = await createScene(canvas, data, (fraction) => {
+    title.textContent = `Carregando o estádio… ${Math.round(fraction * 100)}%`
+  })
 
   const controls = new OrbitControls(camera, canvas)
   controls.enableDamping = true
-  controls.dampingFactor = 0.09
+  controls.dampingFactor = 0.12
+  controls.rotateSpeed = 0.8
+  controls.zoomSpeed = 1.2
+  controls.zoomToCursor = true
   controls.minDistance = 12
   controls.maxDistance = 320
   controls.maxPolarAngle = 1.45
@@ -43,17 +51,23 @@ async function start() {
   let selected: number | null = null
   let look: Look = { yaw: 0, pitch: 0 }
   let shown: Look = { yaw: 0, pitch: 0 }
+  let spin = { yaw: 0, pitch: 0 } // velocidade que sobra depois de soltar (rad/s)
   let zoom = 1
+  let shownZoom = 1
   let flight: Flight | null = null
   let dirty = true
+  let depth = 0 // quantas telas dá para voltar sem sair do site
 
+  const seatById = new Map(data.seats.map((s) => [s.id, s]))
   const seatsOf = (id: string) => data.seats.filter((s) => s.sector === id)
+  const sectorOf = (id: string) => data.sectors.find((s) => s.id === id)
   const showRoofs = (visible: boolean) => {
     scene.traverse((o) => { if (o.name.endsWith('_cobertura')) o.visible = visible })
     dirty = true
   }
 
   function highlight(index: number | null) {
+    if (selected === index) return
     if (selected !== null) seats.highlight(selected, false)
     if (index !== null) seats.highlight(index, true)
     selected = index
@@ -61,7 +75,7 @@ async function start() {
   }
 
   function updateLens() {
-    camera.fov = fovFor(screen === 'seat' ? 'seat' : 'orbit', camera.aspect) / (screen === 'seat' ? zoom : 1)
+    camera.fov = fovFor(screen === 'seat' ? 'seat' : 'orbit', camera.aspect) / (screen === 'seat' ? shownZoom : 1)
     camera.updateProjectionMatrix()
     dirty = true
   }
@@ -73,12 +87,23 @@ async function start() {
     updateLens()
   }
 
-  /** Voa até `position`, terminando virado para `rotation`. */
-  function fly(position: THREE.Vector3, rotation: THREE.Quaternion, done: () => void, ms = 900) {
+  /** Termina o voo na hora: o toque seguinte já vale, sem esperar a animação. */
+  function land() {
+    if (!flight) return
+    const { to, toQ, done } = flight
+    flight = null
+    camera.position.copy(to)
+    camera.quaternion.copy(toQ)
+    done()
+    dirty = true
+  }
+
+  function fly(position: THREE.Vector3, rotation: THREE.Quaternion, done: () => void) {
     controls.enabled = false
+    const distance = camera.position.distanceTo(position)
     flight = {
       from: camera.position.clone(), to: position, fromQ: camera.quaternion.clone(), toQ: rotation,
-      start: performance.now(), ms, done,
+      distance, start: performance.now(), ms: flightMs(distance), done,
     }
   }
 
@@ -100,15 +125,27 @@ async function start() {
   /** Telas estreitas precisam de mais distância para caber a mesma largura. */
   const widen = () => Math.max(1, 1.3 / camera.aspect)
 
+  /** Mostra os controles da tela e marca o setor atual no menu. */
+  function showControls(next: Screen) {
+    screen = next
+    tip.hidden = true
+    back.hidden = next === 'stadium'
+    sectorList.hidden = next === 'seat'
+    picker.hidden = next !== 'sector'
+    moves.hidden = next !== 'seat'
+    sectorList.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+      const active = next === 'sector' ? b.dataset.id === sectorId : b.dataset.id === next
+      b.setAttribute('aria-pressed', String(active))
+    })
+  }
+
   function showStadium() {
-    screen = 'stadium'
+    showControls('stadium')
     highlight(null)
     seats.focus(null)
     showRoofs(true)
-    updateLens()
+    resize()
     title.textContent = 'Arraste para girar, role ou pince para aproximar. Toque num setor.'
-    sectorList.hidden = false
-    picker.hidden = moves.hidden = back.hidden = true
     const target = new THREE.Vector3(8, 0, 0)
     const offset = new THREE.Vector3(-185, 108, 0).multiplyScalar(widen())
     flyToOrbit(target.clone().add(offset), target)
@@ -116,35 +153,43 @@ async function start() {
 
   /** A fachada fica na rua, atrás da Social (oeste). */
   function showFacade() {
-    screen = 'facade'
+    showControls('facade')
     highlight(null)
     seats.focus(null)
     showRoofs(true)
-    updateLens()
+    resize()
     title.textContent = 'Fachada · arraste para girar, role ou pince para aproximar'
-    sectorList.hidden = picker.hidden = moves.hidden = true
-    back.hidden = false
     const distance = 62 * Math.max(1, 1.5 / camera.aspect)
     const target = new THREE.Vector3(3, 9, -77)
     flyToOrbit(new THREE.Vector3(3, 9 + distance * 0.16, -77 - distance), target)
   }
 
+  function fillNumbers(preferred?: number) {
+    const row = Number(rowSelect.value)
+    const own = seatsOf(sectorId).filter((s) => s.row === row)
+    numberSelect.replaceChildren(...own.map((s) => new Option(`Lugar ${s.number}`, String(s.number))))
+    const middle = own[Math.floor(own.length / 2)]?.number
+    numberSelect.value = String(own.some((s) => s.number === preferred) ? preferred : middle)
+  }
+
   function showSector(id: string) {
-    screen = 'sector'
     sectorId = id
+    showControls('sector')
     highlight(null)
     seats.focus(id)
     showRoofs(false)
-    updateLens()
-    const name = data.sectors.find((s) => s.id === id)!.name
-    title.textContent = `${name}: toque num lugar ou escolha abaixo`
-    sectorList.hidden = moves.hidden = true
-    picker.hidden = back.hidden = false
+    resize()
+    const sector = sectorOf(id)!
+    title.textContent = `${sector.name}: toque num lugar ou escolha abaixo`
 
     const own = seatsOf(id)
-    const rowName = data.sectors.find((s) => s.id === id)!.rowName ?? 'Fileira'
-    rowSelect.replaceChildren(...[...new Set(own.map((s) => s.row))].map((r) => new Option(`${rowName} ${r}`, String(r))))
-    fillNumbers()
+    const rows = [...new Set(own.map((s) => s.row))]
+    const rowName = sector.rowName ?? 'Fileira'
+    rowSelect.replaceChildren(...rows.map((r) => new Option(`${rowName} ${r}`, String(r))))
+    // Começa no lugar de onde veio ou, se não houver, no meio do setor.
+    const last = current?.sector === id ? current : null
+    rowSelect.value = String(last?.row ?? rows[Math.floor(rows.length / 2)])
+    fillNumbers(last?.number)
 
     const box = new THREE.Box3()
     const outward = new THREE.Vector3()
@@ -161,51 +206,77 @@ async function start() {
     flyToOrbit(position, center)
   }
 
-  function fillNumbers() {
-    const row = Number(rowSelect.value)
-    const own = seatsOf(sectorId).filter((s) => s.row === row)
-    numberSelect.replaceChildren(...own.map((s) => new Option(`Lugar ${s.number}`, String(s.number))))
-  }
-
   function showSeat(seat: Seat) {
-    screen = 'seat'
     sectorId = seat.sector
     current = seat
+    showControls('seat')
     highlight(null)
     seats.focus(null)
     showRoofs(true)
-    zoom = 1
-    updateLens()
+    zoom = shownZoom = 1
+    spin = { yaw: 0, pitch: 0 }
+    resize()
     title.textContent = `${seatLabel(data, seat)} · arraste para olhar`
-    sectorList.hidden = picker.hidden = true
-    moves.hidden = back.hidden = false
     // Subir/descer fileira vira trocar de camarote.
-    const rowName = data.sectors.find((s) => s.id === seat.sector)!.rowName
+    const rowName = sectorOf(seat.sector)!.rowName
     $('up').textContent = rowName ? `Próximo ${rowName.toLowerCase()}` : 'Subir fileira'
     $('down').textContent = rowName ? `${rowName} anterior` : 'Descer fileira'
     look = initialLook(seat)
     shown = { ...look }
     const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(look.pitch, look.yaw, 0, 'YXZ'))
-    fly(new THREE.Vector3(...eyePosition(seat)), rotation, () => {}, 700)
+    fly(new THREE.Vector3(...eyePosition(seat)), rotation, () => {})
   }
+
+  /** Desenha a tela do endereço atual. */
+  function render() {
+    const route = parseRoute(location.hash)
+    const seat = route.screen === 'seat' ? seatById.get(route.id) : undefined
+    if (seat) showSeat(seat)
+    else if (route.screen === 'sector' && sectorOf(route.id)) showSector(route.id)
+    else if (route.screen === 'facade') showFacade()
+    else showStadium()
+  }
+
+  function go(route: Route, replace = false) {
+    const hash = formatRoute(route)
+    if (hash === location.hash) return
+    if (replace) history.replaceState({ depth }, '', hash)
+    else history.pushState({ depth: ++depth }, '', hash)
+    render()
+  }
+
+  function goBack() {
+    if (depth > 0) history.back()
+    // Quem abriu direto um endereço volta um nível sem sair do site.
+    else if (screen === 'seat') go({ screen: 'sector', id: sectorId }, true)
+    else go({ screen: 'stadium' }, true)
+  }
+  window.addEventListener('popstate', () => {
+    depth = (history.state as { depth?: number } | null)?.depth ?? 0
+    render()
+  })
 
   function move(rows: number, steps: number) {
     if (!current) return
     const next = neighbor(data.seats, current, rows, steps)
-    if (next) showSeat(next)
+    // Passar de um lugar a outro não enche o histórico.
+    if (next) go({ screen: 'seat', id: next.id }, true)
+  }
+
+  const ray = new THREE.Raycaster()
+  function aimAt(event: PointerEvent) {
+    const box = canvas.getBoundingClientRect()
+    ray.setFromCamera(new THREE.Vector2(
+      ((event.clientX - box.left) / box.width) * 2 - 1,
+      -((event.clientY - box.top) / box.height) * 2 + 1,
+    ), camera)
   }
 
   function pick(event: PointerEvent) {
-    const box = canvas.getBoundingClientRect()
-    const point = new THREE.Vector2(
-      ((event.clientX - box.left) / box.width) * 2 - 1,
-      -((event.clientY - box.top) / box.height) * 2 + 1,
-    )
-    const ray = new THREE.Raycaster()
-    ray.setFromCamera(point, camera)
+    aimAt(event)
     // O primeiro objeto visível no caminho; a grade é vazada e não conta.
     const hit = ray.intersectObjects(scene.children, true)
-      .find((h) => h.object.visible && !h.object.name.includes('_grade') && !h.object.parent?.name.endsWith('_grade'))
+      .find((h) => h.object.visible && !h.object.name.endsWith('_grade'))
     if (!hit) return
     // Toque numa cadeira vale o próprio lugar; no degrau, o lugar mais próximo.
     const index = hit.instanceId !== undefined
@@ -213,46 +284,78 @@ async function start() {
       : nearestSeat(data.seats, hit.point)
     if (index === undefined) return
     const seat = data.seats[index]
-    if (screen === 'stadium') showSector(seat.sector)
-    else {
-      highlight(index)
-      showSeat(seat)
-    }
+    if (screen === 'stadium') go({ screen: 'sector', id: seat.sector })
+    else go({ screen: 'seat', id: seat.id })
+  }
+
+  /** No computador, mostra qual lugar está sob o mouse antes de clicar. */
+  let hover: PointerEvent | null = null
+  function showTip(event: PointerEvent) {
+    aimAt(event)
+    // Só as cadeiras: rápido o bastante para acompanhar o mouse.
+    const hit = ray.intersectObjects(seats.meshes, false)[0]
+    const index = hit?.instanceId === undefined ? undefined : seats.seatIndex(hit.object, hit.instanceId)
+    highlight(index ?? null)
+    tip.hidden = index === undefined
+    if (index === undefined) return
+    tip.textContent = seatLabel(data, data.seats[index])
+    tip.style.transform = `translate(${event.clientX + 14}px, ${event.clientY + 14}px)`
   }
 
   const pointers = new Map<number, { x: number; y: number }>()
   let down: { x: number; y: number; time: number } | null = null
+  let moved = { time: 0, yaw: 0, pitch: 0 }
   const spread = () => {
     const [a, b] = [...pointers.values()]
     return Math.hypot(a.x - b.x, a.y - b.y)
   }
-  const setZoom = (value: number) => {
-    zoom = Math.min(4, Math.max(1, value))
-    updateLens()
-  }
+  const setZoom = (value: number) => { zoom = Math.min(4, Math.max(1, value)) }
+
+  // Antes de tudo: um toque durante o voo pousa a câmera e já passa a valer.
+  canvas.addEventListener('pointerdown', land, { capture: true })
+  canvas.addEventListener('wheel', land, { capture: true, passive: true })
 
   canvas.addEventListener('pointerdown', (e) => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
     down = pointers.size === 1 ? { x: e.clientX, y: e.clientY, time: e.timeStamp } : null
+    spin = { yaw: 0, pitch: 0 }
+    moved = { time: e.timeStamp, yaw: 0, pitch: 0 }
+    if (screen === 'seat') canvas.setPointerCapture(e.pointerId)
   })
   canvas.addEventListener('pointermove', (e) => {
     const last = pointers.get(e.pointerId)
-    if (!last) return
+    if (!last) {
+      if (screen === 'sector' && e.pointerType === 'mouse' && !flight) hover = e
+      return
+    }
     const before = pointers.size === 2 ? spread() : 0
     const dx = e.clientX - last.x
     const dy = e.clientY - last.y
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (screen !== 'seat' || flight) return
-    if (pointers.size === 2) setZoom((zoom * spread()) / before)
-    else look = drag(look, dx / zoom, dy / zoom)
+    if (screen !== 'seat') return
+    if (pointers.size === 2) {
+      setZoom((zoom * spread()) / before)
+      return
+    }
+    const next = drag(look, dx / zoom, dy / zoom)
+    const seconds = Math.max(0.008, (e.timeStamp - moved.time) / 1000)
+    moved = { time: e.timeStamp, yaw: (next.yaw - look.yaw) / seconds, pitch: (next.pitch - look.pitch) / seconds }
+    look = next
   })
   canvas.addEventListener('pointerup', (e) => {
     pointers.delete(e.pointerId)
-    if (down && (screen === 'stadium' || screen === 'sector') && !flight
+    // Soltou em movimento: o olhar continua um pouco e para sozinho.
+    if (screen === 'seat' && e.timeStamp - moved.time < 60) spin = { yaw: moved.yaw, pitch: moved.pitch }
+    if (down && (screen === 'stadium' || screen === 'sector')
       && isTap(e.clientX - down.x, e.clientY - down.y, e.timeStamp - down.time)) pick(e)
     down = null
   })
   canvas.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); down = null })
+  canvas.addEventListener('pointerleave', () => {
+    hover = null
+    tip.hidden = true
+    if (screen === 'sector') highlight(null)
+  })
   canvas.addEventListener('wheel', (e) => {
     if (screen !== 'seat') return
     e.preventDefault()
@@ -263,67 +366,97 @@ async function start() {
     ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, 1], ArrowRight: [0, -1],
   }
   window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLSelectElement) return
+    if (e.key === 'Escape' && screen !== 'stadium') goBack()
     const step = keys[e.key]
-    if (!step || screen !== 'seat' || e.target instanceof HTMLSelectElement) return
+    if (!step || screen !== 'seat') return
     e.preventDefault()
     move(...step)
   })
-  moves.querySelectorAll<HTMLButtonElement>('button').forEach((button) =>
-    button.addEventListener('click', () => move(Number(button.dataset.rows), Number(button.dataset.steps))))
 
-  const menuButton = (label: string, action: () => void) => {
+  // Segurar o botão continua andando.
+  moves.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+    let delay = 0
+    let repeat = 0
+    const step = () => move(Number(button.dataset.rows), Number(button.dataset.steps))
+    const stop = () => { clearTimeout(delay); clearInterval(repeat) }
+    button.addEventListener('pointerdown', () => {
+      stop()
+      step()
+      delay = window.setTimeout(() => { repeat = window.setInterval(step, 160) }, 350)
+    })
+    for (const type of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(type, stop)
+    // Teclado (Enter/espaço) não gera pointerdown.
+    button.addEventListener('click', (e) => { if (e.detail === 0) step() })
+  })
+
+  const menuButton = (id: string, label: string, route: Route) => {
     const button = document.createElement('button')
     button.type = 'button'
+    button.dataset.id = id
     button.textContent = label
-    button.addEventListener('click', action)
+    button.addEventListener('click', () => go(route))
     return button
   }
   sectorList.replaceChildren(
-    ...data.sectors.map((s) => menuButton(s.name, () => showSector(s.id))),
-    menuButton('Fachada', showFacade),
+    menuButton('stadium', 'Estádio', { screen: 'stadium' }),
+    ...data.sectors.map((s) => menuButton(s.id, s.name, { screen: 'sector', id: s.id })),
+    menuButton('facade', 'Fachada', { screen: 'facade' }),
   )
-  rowSelect.addEventListener('change', fillNumbers)
+  rowSelect.addEventListener('change', () => fillNumbers())
   picker.addEventListener('submit', (e) => {
     e.preventDefault()
     const seat = seatsOf(sectorId).find(
       (s) => s.row === Number(rowSelect.value) && s.number === Number(numberSelect.value))
-    if (seat) showSeat(seat)
+    if (seat) go({ screen: 'seat', id: seat.id })
   })
-  back.addEventListener('click', () => (screen === 'seat' ? showSector(sectorId) : showStadium()))
+  back.addEventListener('click', goBack)
   new ResizeObserver(resize).observe(canvas)
 
+  history.replaceState({ depth: 0 }, '', location.hash || '#/')
   resize()
   camera.position.set(-260, 170, 60)
   camera.lookAt(8, 0, 0)
-  showStadium()
+  render()
 
   const meter = $('fps')
   const measuring = new URLSearchParams(location.search).has('fps')
   meter.hidden = !measuring
   let frames = 0
   let since = performance.now()
+  let before = since
 
   renderer.setAnimationLoop(() => {
     const now = performance.now()
+    const dt = Math.min(0.1, (now - before) / 1000)
+    before = now
     if (flight) {
       const t = ease((now - flight.start) / flight.ms)
       camera.position.lerpVectors(flight.from, flight.to, t)
+      camera.position.y += flightLift(flight.distance, t)
       camera.quaternion.slerpQuaternions(flight.fromQ, flight.toQ, t)
       dirty = true
-      if (t >= 1) {
-        const { done } = flight
-        flight = null
-        done()
-      }
+      if (t >= 1) land()
     } else if (screen === 'seat') {
-      const dyaw = look.yaw - shown.yaw
-      const dpitch = look.pitch - shown.pitch
-      if (Math.abs(dyaw) + Math.abs(dpitch) > 1e-4) {
-        shown = { yaw: shown.yaw + dyaw * 0.25, pitch: shown.pitch + dpitch * 0.25 }
+      if (pointers.size === 0 && (spin.yaw || spin.pitch)) {
+        look = drag(look, (spin.yaw * dt) / 0.005, (spin.pitch * dt) / 0.005)
+        spin = { yaw: glide(spin.yaw, dt), pitch: glide(spin.pitch, dt) }
+      }
+      if (Math.abs(look.yaw - shown.yaw) + Math.abs(look.pitch - shown.pitch) > 1e-4) {
+        shown = { yaw: damp(shown.yaw, look.yaw, dt, 22), pitch: damp(shown.pitch, look.pitch, dt, 22) }
         camera.rotation.set(shown.pitch, shown.yaw, 0, 'YXZ')
         dirty = true
       }
+      if (Math.abs(zoom - shownZoom) > 1e-3) {
+        shownZoom = damp(shownZoom, zoom, dt)
+        updateLens()
+      }
     } else if (controls.update()) dirty = true
+
+    if (hover) {
+      if (screen === 'sector' && !flight) showTip(hover)
+      hover = null
+    }
 
     // Só desenha quando algo muda; com ?fps desenha sempre, para medir.
     if (dirty || measuring) {
