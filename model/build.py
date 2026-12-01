@@ -14,6 +14,7 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from model.extras import build_nets  # noqa: E402
 from model.facade import build_facade  # noqa: E402
 from model.geometry import FACES, Mesh, material, to_blender  # noqa: E402
 from model.players import build_players  # noqa: E402
@@ -291,6 +292,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     length, width = config["pitch"]["length"], config["pitch"]["width"]
     build_pitch(length, width)
+    build_nets(length)
     build_players(length, width)
     build_south_end()
     build_facade()
