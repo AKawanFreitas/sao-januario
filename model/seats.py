@@ -52,6 +52,9 @@ def validate(config):
         _group(sector, "fence", ("distance", "height"))
         _group(sector, "roof", ("height", "depth"), optional=True)
         _group(sector, "aisle", ("every", "width"), optional=True)
+        for gap in sector.get("gaps", []):
+            for key in ("along", "width", "rows"):
+                _positive(gap.get(key), f"{prefix}.gaps.{key}")
 
 
 def load_config(path):
