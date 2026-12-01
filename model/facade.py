@@ -331,3 +331,16 @@ def build_flags(c):
     flag(mesh, c, -side, CORNICE + 2.3, portugal)
     flag(mesh, c, side, CORNICE + 2.3, club)
     mesh.build()
+
+
+def build_body(c):
+    """Volume da sede atrás das alas e a calçada."""
+    mesh = Mesh("sede")
+    depth = BACK - FACE
+    mesh.box((MIDDLE, WING_TOP / 2, FACE + depth / 2), (HALF * 2, WING_TOP, depth), c["creme"])
+    mesh.box((MIDDLE, WING_TOP + 0.15, FACE + depth / 2), (HALF * 2, 0.3, depth - 0.4), c["laje"])
+    for i in range(int(HALF * 2 / 9.5) + 1):
+        mesh.box((MIDDLE - HALF + 1 + i * 9.4, WING_TOP + 0.6, FACE + depth / 2), (0.4, 0.7, depth - 1), c["laje"])
+    mesh.box((MIDDLE, 0.02, FACE - 3.5), (HALF * 2 + 8, 0.06, 7), material("calcada", (0.30, 0.29, 0.27)))
+    mesh.box((MIDDLE, 0.0, FACE - 12), (HALF * 2 + 30, 0.04, 10), material("rua", (0.045, 0.045, 0.05)))
+    mesh.build()
