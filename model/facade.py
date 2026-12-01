@@ -234,3 +234,50 @@ def build_tiles(c):
             for i in range(-4, 5):
                 disc(mesh, u + i * 0.38, 4.0, 0.12, 0.3, 0.19, c["azul_claro"], 0.1, 6)
     mesh.build()
+
+
+def wing_bay(mesh, c, u, kind):
+    if kind == "arco":
+        window(mesh, c, u, 4.8, 6.3, 3.4, 0, True, 3, 2)
+        for offset in (-1.15, 0, 1.15):
+            window(mesh, c, u + offset, 1.1, 3.0, 0.85, 0, False, 1, 3)
+    else:
+        for offset in (-0.8, 0.8):
+            window(mesh, c, u + offset, 5.2, 7.2, 1.0, 0, False, 1, 3)
+        block(mesh, u - 1.6, u + 1.6, 7.5, 7.75, 0.3, c["branco"])
+        window(mesh, c, u, 0.1, 2.7, 1.5, 0, False, 1, 0)
+        prism(mesh, [(u - 1.5, 3.0), (u + 1.5, 3.0), (u + 1.1, 3.75), (u - 1.1, 3.75)], 0, 0.75, c["telha"])
+
+
+def build_wings(c):
+    mesh = Mesh("fachada_alas")
+    for side in (-1, 1):
+        u0, u1 = sorted((side * CENTER_HALF, side * HALF))
+        block(mesh, u0, u1, 0, 0.9, 0.08, c["base"])
+        block(mesh, u0, u1, 8.25, 8.55, 0.4, c["branco"])
+        block(mesh, u0, u1, 10.15, 10.45, 0.75, c["telha"])
+        block(mesh, u0, u1, 10.45, 10.75, 0.45, c["telha"])
+        block(mesh, u0, u1, WING_TOP - 0.25, WING_TOP + 0.25, 0.15, c["branco"])
+        # Galeria de pequenos arcos no último andar.
+        count = int((u1 - u0) / 1.34)
+        for i in range(count):
+            u = u0 + (i + 0.5) * (u1 - u0) / count
+            prism(mesh, arched(u, 8.75, 9.55, 0.36), -0.1, 0.1, c["vidro"])
+            block(mesh, u + 0.5, u + 0.78, 8.55, 10.15, 0.22, c["branco"])
+        width = (HALF - CENTER_HALF) / 8
+        for i in range(9):
+            u = side * (CENTER_HALF + i * width)
+            if i:
+                block(mesh, u - 0.25, u + 0.25, 0.9, 8.25, 0.18, c["branco"])
+            finial(mesh, c, u, WING_TOP + 0.25, 0.1, 0.55)
+        # Torreão na ponta.
+        end = side * (HALF - 2.4)
+        block(mesh, end - 2.6, end + 2.6, WING_TOP, WING_TOP + 1.7, 0.25, c["creme"], -2.0)
+        shape = [(end - 2.2, WING_TOP + 1.7), (end - 1.2, WING_TOP + 2.2), (end - 0.8, WING_TOP + 3.1),
+                 (end, WING_TOP + 3.5), (end + 0.8, WING_TOP + 3.1), (end + 1.2, WING_TOP + 2.2),
+                 (end + 2.2, WING_TOP + 1.7)]
+        prism(mesh, shape, -0.5, 0.2, c["creme"])
+        trim(mesh, c, shape, 0.2, 0.2)
+    for u, kind in wing_bays(HALF, 8):
+        wing_bay(mesh, c, u, kind)
+    mesh.build()
