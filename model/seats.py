@@ -65,9 +65,6 @@ def validate(config):
         for gap in sector.get("gaps", []):
             for key in ("along", "width", "rows"):
                 _positive(gap.get(key), f"{prefix}.gaps.{key}")
-        for gap in sector.get("gaps", []):
-            for key in ("along", "width", "rows"):
-                _positive(gap.get(key), f"{prefix}.gaps.{key}")
 
 
 def load_config(path):
@@ -147,26 +144,31 @@ def _ticket(sector, row, along):
 def build_seats(config):
     validate(config)
     seats = []
+    numbers = {}  # a numeração segue entre arquibancadas do mesmo setor
     for sector in config["sectors"]:
         spacing = sector["seatSpacing"]
         front_length = path_length(sector["front"])
         eye = EYE_SEATED if sector["seated"] else EYE_STANDING
+        columns = (sector.get("roof") or {}).get("columns")
+        positions = column_positions(front_length, columns["every"]) if columns else []
         for row in range(1, sector["rows"] + 1):
-            line = offset_path(sector["front"], (row - 0.5) * sector["rowDepth"])
+            depth = (row - 0.5) * sector["rowDepth"]
+            line = offset_path(sector["front"], depth)
             length = path_length(line)
             count = math.floor(length / spacing + 1e-9)
             start = (length - count * spacing) / 2
             y = sector["baseHeight"] + (row - 1) * sector["rowRise"]
-            number = 0
             for i in range(count):
                 s = start + (i + 0.5) * spacing
                 # `along`: posição medida na linha da frente, igual em todas as fileiras.
                 along = s / length * front_length
-                if _in_aisle(along, sector.get("aisle")) or _in_gap(row, along, sector.get("gaps", [])):
+                if (_in_aisle(along, sector.get("aisle")) or _in_gap(row, along, sector.get("gaps", []))
+                        or _in_column(depth, along, columns, positions)):
                     continue
-                number += 1
+                ticket = _ticket(sector, row, along)
+                number = numbers[ticket, row] = numbers.get((ticket, row), 0) + 1
                 (x, z), (nx, nz) = point_at(line, s)
-                seats.append({"id": f"{sector['id']}-F{row}-L{number}", "sector": sector["id"],
+                seats.append({"id": f"{ticket}-F{row}-L{number}", "sector": ticket, "stand": sector["id"],
                               "row": row, "number": number, "x": round(x, 2), "y": round(y, 2),
                               "z": round(z, 2), "eye": round(y + eye, 2),
                               "rot": round(math.atan2(nx, nz), 4), "along": round(along, 2)})
