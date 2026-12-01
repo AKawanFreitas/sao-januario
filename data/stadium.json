@@ -5,9 +5,9 @@
       "id": "social", "name": "Social", "seated": true,
       "front": [[-53.8, -47.7], [59.7, -46.9]],
       "rows": 18, "rowDepth": 0.8, "rowRise": 0.4, "baseHeight": 1.5, "seatSpacing": 0.5,
-      "aisle": { "every": 14.0, "width": 1.2 },
+      "aisle": { "every": 12.611, "width": 1.2 },
       "fence": { "distance": 2.5, "height": 2.2 },
-      "roof": { "height": 12.0, "depth": 9.0 }
+      "roof": { "height": 11.5, "depth": 9.0 }
     },
     {
       "id": "curva", "name": "Arquibancada (curva)", "seated": false,
