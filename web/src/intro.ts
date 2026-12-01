@@ -90,3 +90,5 @@ export function facadeStrokes(): Stroke[] {
   }
   return strokes
 }
+
+export const shouldShowIntro = (hash: string, seen: boolean): boolean => !seen && (hash === '' || hash === '#/')
