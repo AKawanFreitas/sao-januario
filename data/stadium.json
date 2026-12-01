@@ -4,6 +4,7 @@
     { "id": "social", "name": "Social" },
     { "id": "tribuna", "name": "Tribuna de Honra" },
     { "id": "vip", "name": "VIP" },
+    { "id": "camarote", "name": "Camarote", "rowName": "Camarote" },
     { "id": "arquibancada", "name": "Arquibancada" },
     { "id": "visitante", "name": "Visitante" }
   ],
