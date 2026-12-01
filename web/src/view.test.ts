@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { drag, eyePosition, initialLook, isTap } from './view'
 
-const seat = { id: 'social-F1-L1', sector: 'social', row: 1, number: 1, x: 0, y: 1.5, z: -42.4, eye: 2.7, rot: 0, along: 0 }
+const seat = { id: 'social-F1-L1', sector: 'social', stand: 'social', row: 1, number: 1, x: 0, y: 1.5, z: -42.4, eye: 2.7, rot: 0, along: 0 }
 
 describe('view', () => {
   it('coloca a câmera na altura dos olhos', () => expect(eyePosition(seat)).toEqual([0, 2.7, -42.4]))
