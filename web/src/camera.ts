@@ -11,3 +11,9 @@ export function fovFor(mode: Mode, aspect: number): number {
   const vertical = degrees(2 * Math.atan(Math.tan(radians(75 / 2)) / aspect))
   return Math.min(70, Math.max(30, vertical))
 }
+
+/** Aceleração e freada suaves, de 0 a 1. */
+export function ease(t: number): number {
+  const c = Math.min(1, Math.max(0, t))
+  return c < 0.5 ? 4 * c * c * c : 1 - (-2 * c + 2) ** 3 / 2
+}
