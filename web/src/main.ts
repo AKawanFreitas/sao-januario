@@ -6,7 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { fovFor, ease, nearestSeat, neighbor } from './camera'
 import { createIntro } from './intro'
 import { damp, flightLift, flightMs, glide } from './motion'
-import { formatRoute, parseRoute, type Route } from './route'
+import { backLabel, formatRoute, menuTarget, parseRoute, type Route } from './route'
 import { createScene } from './scene'
 import { parseSeatData, seatLabel, type Seat } from './seats'
 import { sectorColor } from './theme'
@@ -148,7 +148,10 @@ async function start() {
   function showControls(next: Screen) {
     screen = next
     tip.hidden = true
-    back.hidden = next === 'stadium'
+    const label = backLabel(next)
+    back.hidden = label === null
+    $('back-label').textContent = label ?? ''
+    back.setAttribute('aria-label', label ? `Voltar para ${label === 'Setor' ? 'o setor' : 'o estádio'}` : 'Voltar')
     sectorList.hidden = next === 'seat'
     picker.hidden = next !== 'sector'
     moves.hidden = next !== 'seat'
@@ -424,7 +427,8 @@ async function start() {
       button.dataset.color = ''
       button.style.setProperty('--swatch', sectorColor(id))
     }
-    button.addEventListener('click', () => go(route))
+    // Tocar no que já está ativo é sair dele: volta ao estádio.
+    button.addEventListener('click', () => go(menuTarget(parseRoute(location.hash), route)))
     return button
   }
   sectorList.replaceChildren(
@@ -440,6 +444,7 @@ async function start() {
     if (seat) go({ screen: 'seat', id: seat.id })
   })
   back.addEventListener('click', goBack)
+  $('leave').addEventListener('click', () => go({ screen: 'stadium' }))
   new ResizeObserver(resize).observe(canvas)
 
   history.replaceState({ depth: 0 }, '', location.hash || '#/')
