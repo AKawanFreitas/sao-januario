@@ -17,3 +17,9 @@ Na vista, arraste para olhar e use as setas para mudar de lugar.
 ## Gerar o modelo de novo (depois de mudar `data/stadium.json`)
 
     blender --background --factory-startup --python-exit-code 1 --python model/build.py
+
+## Testes
+
+    python3 -m unittest discover -s model/tests -t .
+    npm --prefix web test
+    npm --prefix web run build
