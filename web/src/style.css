@@ -60,14 +60,14 @@ button:disabled { opacity: .45; cursor: default; }
 #tip { position: fixed; left: 0; top: 0; pointer-events: none; background: var(--white); color: var(--black); font-weight: 700; padding: 6px 12px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .35); }
 #fps { margin-left: 6px; font-variant-numeric: tabular-nums; }
 
-/* Intro: um azulejo, com a fachada pintada a cobalto. */
+/* Intro: a fachada em linhas brancas sobre o preto, sem outra cor. */
 #intro {
   position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 14px; padding: 24px 16px; text-align: center; color: var(--cobalt); overflow: hidden auto;
+  gap: 14px; padding: 24px 16px; text-align: center; color: var(--white); overflow: hidden auto;
   background:
-    linear-gradient(rgb(18 64 140 / .1) 1px, transparent 1px) 0 0 / 100% 72px,
-    linear-gradient(90deg, rgb(18 64 140 / .1) 1px, transparent 1px) 0 0 / 72px 100%,
-    var(--tile);
+    linear-gradient(rgb(255 255 255 / .06) 1px, transparent 1px) 0 0 / 100% 72px,
+    linear-gradient(90deg, rgb(255 255 255 / .06) 1px, transparent 1px) 0 0 / 72px 100%,
+    var(--black);
   transition: opacity .55s ease, visibility .55s;
 }
 #intro.leaving { opacity: 0; visibility: hidden; }
