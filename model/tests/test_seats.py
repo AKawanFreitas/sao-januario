@@ -2,7 +2,7 @@ import copy
 import math
 import unittest
 
-from model.seats import build_seats, offset_path, validate
+from model.seats import build_seats, column_positions, offset_path, validate
 
 # Trecho reto no lado oeste (z negativo), indo para o norte (+x).
 SECTOR = {"id": "social", "name": "Social", "seated": True, "front": [[-5.0, -40.0], [5.0, -40.0]],
@@ -75,3 +75,34 @@ class SeatsTest(unittest.TestCase):
         self.assertEqual(max(s["number"] for s in seats if s["row"] == 1), 16)
         with self.assertRaisesRegex(ValueError, "gaps"):
             validate(with_sector(gaps=[{"along": 5.0, "width": 0, "rows": 2}]))
+
+
+class ColumnsAndTicketsTest(unittest.TestCase):
+    def test_no_seat_inside_a_column(self):
+        roof = {"height": 12.0, "depth": 2.0, "columns": {"every": 10.0, "depth": 1.2, "size": 0.5}}
+        seats = build_seats(with_sector(roof=roof))
+        self.assertEqual(column_positions(10.0, 10.0), [5.0])
+        per_row = [sum(1 for s in seats if s["row"] == r) for r in (1, 2, 3)]
+        self.assertEqual(per_row, [20, 18, 20])
+
+    def test_bad_column_values_are_named(self):
+        roof = {"height": 12.0, "depth": 2.0, "columns": {"every": 0, "depth": 1.2, "size": 0.5}}
+        with self.assertRaisesRegex(ValueError, "columns.every"):
+            validate(with_sector(roof=roof))
+
+    def test_areas_split_a_stand_into_ticket_sectors(self):
+        seats = build_seats(with_sector(areas=[{"ticket": "vip", "from": 0.0, "to": 5.0},
+                                               {"ticket": "tribuna", "from": 5.0, "to": 10.0, "rows": [2, 3]}]))
+        count = lambda t: sum(1 for s in seats if s["sector"] == t)
+        self.assertEqual((count("vip"), count("tribuna"), count("social")), (30, 20, 10))
+        self.assertTrue(all(s["stand"] == "social" for s in seats))
+        self.assertEqual(seats[0]["id"], "vip-F1-L1")
+        self.assertEqual(len({s["id"] for s in seats}), len(seats))
+
+    def test_numbering_continues_across_stands_of_the_same_ticket(self):
+        c = copy.deepcopy(CFG)
+        second = dict(copy.deepcopy(SECTOR), id="leste", ticket="social",
+                      front=[[5.0, -40.0], [15.0, -40.0]])
+        c["sectors"].append(second)
+        numbers = [s["number"] for s in build_seats(c) if s["sector"] == "social" and s["row"] == 1]
+        self.assertEqual(numbers, list(range(1, 41)))
