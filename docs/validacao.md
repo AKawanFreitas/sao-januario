@@ -1,0 +1,15 @@
+# Validação
+
+## Conferido no navegador (painel do computador, 2026-12-01)
+- Estádio inteiro, girar arrastando, voo até um setor e até um lugar.
+- Toque num degrau da curva abre a vista; setas mudam de fileira; arrastar olha ao redor.
+- Tempo de desenho medido: cerca de 12 ms por quadro (967 x 812, vídeo Intel integrado).
+- Largura de celular emulada: só a tela do estádio.
+
+## Reprovado pelo dono do projeto antes desta versão
+- Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
+
+## Não conferido
+- Celular de verdade (toque, pinça e desempenho).
+- Vistas comparadas com fotos tiradas das arquibancadas.
+- Zoom por roda e pinça na vista do lugar.
