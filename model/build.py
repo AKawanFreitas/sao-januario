@@ -271,6 +271,18 @@ def build_gap(sector, gap, white, dark):
     mesh.build()
 
 
+def cross_strips(mesh, line, step, near, y, thickness, height, mat):
+    """Peças atravessadas (nervuras, colunas) a cada `step` metros da linha."""
+    length = path_length(line)
+    for i in range(int(length / step) + 1):
+        (x0, z0), (nx, nz) = point_at(line, min(i * step, length))
+        px, pz = -nz * thickness / 2, nx * thickness / 2
+        end = (x0 + nx * near, z0 + nz * near)
+        corners = [(x0 - px, z0 - pz), (end[0] - px, end[1] - pz), (end[0] + px, end[1] + pz), (x0 + px, z0 + pz)]
+        points = [(x, yy, z) for yy in (y, y + height) for x, z in corners]
+        mesh.add(points, FACES, mat)
+
+
 def build_clubhouse():
     """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
     house = Mesh("sede")
