@@ -58,6 +58,25 @@ class BuildOutputTest(unittest.TestCase):
             self.assertAlmostEqual(min(bottoms), 0.0, delta=0.05)
         self.assertGreater(sum(len(gltf["meshes"][i]["primitives"]) for i in meshes), 12)
 
+    def test_social_has_a_tunnel_mouth_at_the_center_between_the_r_and_the_v(self):
+        payload = json.loads(SEATS.read_text(encoding="utf-8"))
+        social = next(c for c in self.config["sectors"] if c["id"] == "social")
+        center = (social["front"][0][0] + social["front"][1][0]) / 2
+        gap = social["gaps"][0]
+        self.assertAlmostEqual(gap["along"], 56.75, delta=0.2)
+        self.assertGreaterEqual(gap["width"], 4)
+        front_rows = [s for s in payload["seats"] if s["stand"] == "social" and s["row"] <= gap["rows"]]
+        self.assertGreater(len(front_rows), 100)
+        # Nenhum lugar das fileiras da frente dentro da boca do túnel.
+        for seat in front_rows:
+            self.assertGreater(abs(seat["along"] - gap["along"]), gap["width"] / 2 - 1e-6, seat["id"])
+        # Mais atrás, o corredor continua subindo e há lugares dos dois lados.
+        behind = [s for s in payload["seats"] if s["stand"] == "social" and s["row"] == gap["rows"] + 3]
+        self.assertTrue(any(s["along"] < gap["along"] for s in behind))
+        self.assertTrue(any(s["along"] > gap["along"] for s in behind))
+        self.assertIn("social_vao", glb_names())
+        self.assertIsNotNone(center)
+
     def test_size_under_5_mb(self):
         self.assertLess(GLB.stat().st_size, 5 * 1024 * 1024)
 
