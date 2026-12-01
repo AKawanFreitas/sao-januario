@@ -267,3 +267,20 @@ def build_clubhouse():
         for y in (2.4, 6.2):
             house.box((x, y, z_face - 0.3 if abs(x - middle) < 9 else z_face), (1.8, 2.4, 0.2), glass)
     house.build()
+
+
+def build_south_end():
+    """Lado aberto: placar sobre duas torres e mastro, atrás do gol sul."""
+    board = Mesh("placar")
+    steel = material("aco", (0.12, 0.12, 0.13), 0.5)
+    for z in (-6.5, 6.5):
+        for dz in (-0.9, 0.9):
+            board.box((-68, 5.5, z + dz), (0.35, 11, 0.35), steel)
+        for y in range(1, 11, 2):
+            board.box((-68, y, z), (0.2, 0.2, 1.8), steel)
+    board.box((-68, 11.5, 0), (0.8, 6, 18), material("tela", (0.01, 0.01, 0.012), 0.3))
+    board.build()
+    pole = Mesh("mastro")
+    pole.box((-64, 11, 0), (0.3, 22, 0.3), material("mastro", (0.8, 0.8, 0.8), 0.4))
+    pole.box((-64, 21, 1.8), (0.08, 1.8, 3.2), material("bandeira", (0.02, 0.2, 0.05)))
+    pole.build()
