@@ -5,7 +5,7 @@ import { createScene } from './scene'
 import { parseSeatData, seatLabel, type Seat } from './seats'
 import { drag, eyePosition, initialLook, isTap, type Look } from './view'
 
-type Screen = 'stadium' | 'sector' | 'seat'
+type Screen = 'stadium' | 'sector' | 'seat' | 'facade'
 type Flight = {
   from: THREE.Vector3; to: THREE.Vector3; fromQ: THREE.Quaternion; toQ: THREE.Quaternion
   start: number; ms: number; done: () => void
@@ -107,6 +107,20 @@ async function start() {
     const target = new THREE.Vector3(8, 0, 0)
     const offset = new THREE.Vector3(-185, 108, 0).multiplyScalar(widen())
     flyToOrbit(target.clone().add(offset), target)
+  }
+
+  /** A fachada fica na rua, atrás da Social (oeste). */
+  function showFacade() {
+    screen = 'facade'
+    highlight(null)
+    showRoofs(true)
+    updateLens()
+    title.textContent = 'Fachada · arraste para girar, role ou pince para aproximar'
+    sectorList.hidden = picker.hidden = moves.hidden = true
+    back.hidden = false
+    const distance = 62 * Math.max(1, 1.5 / camera.aspect)
+    const target = new THREE.Vector3(3, 9, -77)
+    flyToOrbit(new THREE.Vector3(3, 9 + distance * 0.16, -77 - distance), target)
   }
 
   function showSector(id: string) {
@@ -221,7 +235,7 @@ async function start() {
   })
   canvas.addEventListener('pointerup', (e) => {
     pointers.delete(e.pointerId)
-    if (down && screen !== 'seat' && !flight
+    if (down && (screen === 'stadium' || screen === 'sector') && !flight
       && isTap(e.clientX - down.x, e.clientY - down.y, e.timeStamp - down.time)) pick(e)
     down = null
   })
@@ -244,13 +258,17 @@ async function start() {
   moves.querySelectorAll<HTMLButtonElement>('button').forEach((button) =>
     button.addEventListener('click', () => move(Number(button.dataset.rows), Number(button.dataset.steps))))
 
-  sectorList.replaceChildren(...data.sectors.map((s) => {
+  const menuButton = (label: string, action: () => void) => {
     const button = document.createElement('button')
     button.type = 'button'
-    button.textContent = s.name
-    button.addEventListener('click', () => showSector(s.id))
+    button.textContent = label
+    button.addEventListener('click', action)
     return button
-  }))
+  }
+  sectorList.replaceChildren(
+    ...data.sectors.map((s) => menuButton(s.name, () => showSector(s.id))),
+    menuButton('Fachada', showFacade),
+  )
   rowSelect.addEventListener('change', fillNumbers)
   picker.addEventListener('submit', (e) => {
     e.preventDefault()
