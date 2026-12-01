@@ -58,3 +58,22 @@ function buildSeats(data: SeatData) {
     seatIndex: (object: THREE.Object3D, instance: number) => indexOf.get(object)?.[instance],
   }
 }
+
+export async function createScene(canvas: HTMLCanvasElement, data: SeatData) {
+  const gltf = await new GLTFLoader().loadAsync('stadium.glb')
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
+
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color(0x9fc6e8)
+  scene.fog = new THREE.Fog(0x9fc6e8, 600, 1100)
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8)
+  sun.position.set(-40, 90, 60)
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x666660, 1.6), sun, gltf.scene)
+
+  const seats = buildSeats(data)
+  scene.add(...seats.meshes)
+
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1200)
+  return { scene, camera, renderer, seats }
+}
