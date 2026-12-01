@@ -284,3 +284,27 @@ def build_south_end():
     pole.box((-64, 11, 0), (0.3, 22, 0.3), material("mastro", (0.8, 0.8, 0.8), 0.4))
     pole.box((-64, 21, 1.8), (0.08, 1.8, 3.2), material("bandeira", (0.02, 0.2, 0.05)))
     pole.build()
+
+
+def main():
+    config = load_config(str(ROOT / "data" / "stadium.json"))
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    length, width = config["pitch"]["length"], config["pitch"]["width"]
+    build_pitch(length, width)
+    build_players(length, width)
+    build_south_end()
+    build_clubhouse()
+    for sector in config["sectors"]:
+        build_sector(sector)
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    payload = {"sectors": [{"id": s["id"], "name": s["name"], "seated": s["seated"], "rows": s["rows"],
+                            "frontLength": round(path_length(s["front"]), 2)}
+                           for s in config["sectors"]],
+               "seats": build_seats(config)}
+    (OUT / "seats.json").write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+    bpy.ops.export_scene.gltf(filepath=str(OUT / "stadium.glb"), export_format="GLB", export_yup=True)
+    print(f"OK: {len(payload['seats'])} lugares")
+
+
+main()
