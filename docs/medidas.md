@@ -45,6 +45,12 @@ Colunas da marquise da Social: vistas numa foto de dentro do setor, **à frente 
 de cima**. A posição (fileira 12), o espaçamento (11,35 m) e a espessura (45 cm) são chutes.
 Os lugares ocupados por uma coluna foram retirados.
 
+## Camarotes por dentro
+São 45 camarotes de 4 lugares (180 ao todo), cada um com 2,4 m medidos na frente da curva e
+3 m de fundo, piso 10 cm acima da última fileira e olhos a 1,45 m. Quantidade, tamanho,
+altura e mobília são chutes. Nos primeiros camarotes, junto à Social, a marquise dela tapa
+parte da vista no modelo; falta saber se é assim no estádio.
+
 ## Chutes
 | Valor | Social | Curva | Leste |
 |---|---|---|---|
