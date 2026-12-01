@@ -46,6 +46,7 @@ function east(along: number, row: number): SeatTone {
 
 /** Desenhos copiados da foto aérea. `along` é a posição em metros ao longo da frente do setor. */
 export function seatColor(sector: string, along: number, length: number, row: number, rows: number): SeatTone {
+  if (sector.endsWith('_camarote')) return 'red'
   const u = along / length
   const v = rows > 1 ? (row - 1) / (rows - 1) : 0
   if (sector === 'curva') return curve(u, v, along, length)
