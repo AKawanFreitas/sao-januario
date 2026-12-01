@@ -9,6 +9,9 @@
 - Desenho das arquibancadas refeito conforme a foto: conferidas a vista geral, os setores
   e a vista de Social F16; ainda sem avaliação do dono do projeto.
 
+- Fachada: conferidas a vista de frente, o zoom pela rolagem e o giro lateral. Falta a
+  avaliação do dono do projeto.
+
 ## Reprovado pelo dono do projeto antes desta versão
 - Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
 
