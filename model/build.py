@@ -229,25 +229,21 @@ def build_sector(sector):
             wall(fence, [a], [b], y - 0.04, y + 0.04, metal)
     fence.build()
 
-    info = sector["roof"]
-    if info:
-        roof = Mesh(f"{sid}_cobertura")
-        slab = material("cobertura", (0.55, 0.55, 0.52))
-        near, far = offset_path(front, total - info["depth"]), offset_path(front, total + 1.5)
-        for y in (info["height"], info["height"] + 0.35):
-            ribbon(roof, near, far, y, slab)
-        for a, b in segments(near):
-            wall(roof, [a], [b], info["height"], info["height"] + 0.9, white)
-        length = path_length(near)
-        for i in range(int(length / 6) + 1):
-            s = min(i * 6, length)
-            (x0, z0), (nx, nz) = point_at(near, s)
-            span = info["depth"] + 1.5
-            end = (x0 + nx * span, z0 + nz * span)
-            px, pz = -nz * 0.18, nx * 0.18
-            beam = [(x0 - px, z0 - pz), (end[0] - px, end[1] - pz), (end[0] + px, end[1] + pz), (x0 + px, z0 + pz)]
-            roof.add([(x, info["height"] + 0.7, z) for x, z in beam], [(0, 1, 2, 3)], white)
-        roof.build()
+    # Piso claro entre a grade e a primeira fileira.
+    walk = Mesh(f"{sid}_passeio")
+    ribbon(walk, offset_path(front, -sector["fence"]["distance"] + 0.2), front, 0.03,
+           material("passeio", (0.22, 0.22, 0.21)))
+    walk.build()
+
+    for gap in sector.get("gaps", []):
+        build_gap(sector, gap, white, dark)
+    if sector["roof"]:
+        build_marquee(sector, white)
+    if sector.get("canopy"):
+        build_canopy(sector, white)
+    if sector.get("press"):
+        build_press(sector, white, dark)
+    build_rim(sector, white)
 
 
 def portion(line, start, end, step=3.0):
