@@ -4,7 +4,7 @@ export type Seat = {
   rot: number; along: number
 }
 /** Setor do ingresso. */
-export type Sector = { id: string; name: string }
+export type Sector = { id: string; name: string; rowName?: string }
 /** Arquibancada física, onde o lugar está. */
 export type Stand = { id: string; seated: boolean; rows: number; frontLength: number }
 export type SeatData = { sectors: Sector[]; stands: Stand[]; seats: Seat[] }
@@ -18,6 +18,8 @@ export function parseSeatData(raw: unknown): SeatData {
 }
 
 export function seatLabel(data: SeatData, seat: Seat): string {
-  const name = data.sectors.find((s) => s.id === seat.sector)?.name ?? seat.sector
-  return `${name} F${seat.row} L${seat.number}`
+  const sector = data.sectors.find((s) => s.id === seat.sector)
+  // Onde a "fileira" é outra coisa (camarote), o rótulo usa o nome dela.
+  if (sector?.rowName) return `${sector.rowName} ${seat.row} · L${seat.number}`
+  return `${sector?.name ?? seat.sector} F${seat.row} L${seat.number}`
 }
