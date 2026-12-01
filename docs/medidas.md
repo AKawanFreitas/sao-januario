@@ -17,6 +17,13 @@
 - Placar e mastro no lado sul, bancos de reservas no leste, pináculos na sede.
 - Posições e tamanhos desses elementos foram estimados a olho pela foto.
 
+## Fachada
+Modelada em `model/facade.py` a partir de fotos mostradas pelo dono do projeto (não estão no
+repositório). As proporções do corpo central vêm da foto de uma maquete, e a largura de 28 m
+é um chute que define a escala. O comprimento das alas segue o bloco do mapa (114 m). Há
+fonte que cita 274 m de fachada, o que não foi conferido. O painel de azulejos é um desenho
+abstrato e não há escudo do clube.
+
 ## Chutes
 | Valor | Social | Curva | Leste |
 |---|---|---|---|
