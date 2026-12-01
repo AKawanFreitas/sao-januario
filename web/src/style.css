@@ -1,10 +1,8 @@
-/* Preto, branco e o vermelho da cruz; o azul de cobalto fica para os azulejos. */
+/* Preto e branco do Vasco; o vermelho fica só no botão de ver a vista. */
 :root {
   --black: #000;
   --white: #fff;
   --red: #c8102e;
-  --cobalt: #12408c;
-  --tile: #f3f6f8;
   --line: rgb(255 255 255 / .18);
   --muted: rgb(255 255 255 / .68);
   --display: 'Yeseva One', Georgia, serif;
