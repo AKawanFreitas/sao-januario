@@ -27,12 +27,23 @@ abstrato e não há escudo do clube.
 ## Camarotes, gramado, jogadores e bancos
 - Camarotes no alto da curva (norte), de 0 a 108 m da linha da frente, conforme um mapa de
   setores mostrado pelo dono do projeto. Altura e arcada estimadas por fotos.
-- Esse mapa também indica: área de sócios a oeste (com tribuna de honra ao centro), área VIP
-  no trecho noroeste da curva, torcida visitante no sul do lado leste e imprensa no meio do
-  lado leste. **Essa divisão ainda não foi aplicada aos setores do site.**
-- Gramado (faixas e desgaste), jogadores, redes e bancos são ilustrativos.
-- Uma foto de dentro da Social mostra colunas da marquise **à frente das fileiras de cima**.
-  O modelo ainda não tem essas colunas: a vista desses lugares está otimista.
+
+## Setores e colunas
+Divisão tirada de um mapa de setores mostrado pelo dono do projeto (não conferida com o clube):
+
+| Setor | Onde | Medida usada (chute) |
+|---|---|---|
+| Social (sócios) | oeste | toda a Social, menos a tribuna |
+| Tribuna de Honra | centro da Social, no alto | 52 a 61,5 m, fileiras 13 a 16 (76 lugares) |
+| VIP | início da curva, a noroeste | primeiros 34 m da frente da curva |
+| Arquibancada | resto da curva e leste | |
+| Visitante | ponta sul do leste | do metro 79 ao fim |
+
+A área de imprensa do mapa são as cabines; não tem lugares à venda no site.
+
+Colunas da marquise da Social: vistas numa foto de dentro do setor, **à frente das fileiras
+de cima**. A posição (fileira 12), o espaçamento (11,35 m) e a espessura (45 cm) são chutes.
+Os lugares ocupados por uma coluna foram retirados.
 
 ## Chutes
 | Valor | Social | Curva | Leste |
@@ -46,8 +57,5 @@ abstrato e não há escudo do clube.
 | grade: distância / altura (m) | 2,5 / 2,2 | 2,0 / 2,2 | 2,0 / 2,2 |
 
 Também são chutes: marquise (11,5 m de altura, 9 m de fundo), vãos, cabines, fachada, placar e mastro.
-
-Os nomes "Arquibancada (curva)" e "Arquibancada Leste" são provisórios: não sei onde ficam
-os setores VIP e Visitante.
 
 Para corrigir: edite `data/stadium.json`, gere o modelo de novo e atualize esta página.
