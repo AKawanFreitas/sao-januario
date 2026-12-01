@@ -74,6 +74,23 @@ function buildSeats(data: SeatData) {
   }
 }
 
+/** Céu em degradê, mais claro no horizonte. */
+function skyTexture(): THREE.Texture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 2
+  canvas.height = 256
+  const context = canvas.getContext('2d')!
+  const gradient = context.createLinearGradient(0, 0, 0, 256)
+  gradient.addColorStop(0, '#4f8fd0')
+  gradient.addColorStop(0.55, '#a9cdea')
+  gradient.addColorStop(1, '#e3edf4')
+  context.fillStyle = gradient
+  context.fillRect(0, 0, 2, 256)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
 // Área gramada do modelo (a mesma de model/build.py).
 const FIELD = { x0: -78, z0: -50, width: 172, depth: 96 }
 
@@ -98,8 +115,8 @@ export async function createScene(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x9fc6e8)
-  scene.fog = new THREE.Fog(0x9fc6e8, 600, 1100)
+  scene.background = skyTexture()
+  scene.fog = new THREE.Fog(0xcfe0ee, 600, 1100)
   const sun = new THREE.DirectionalLight(0xffffff, 1.8)
   sun.position.set(-40, 90, 60)
   // Luz do lado da rua, para a fachada não ficar na sombra.
