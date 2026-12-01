@@ -103,6 +103,7 @@ async function start() {
   function showStadium() {
     screen = 'stadium'
     highlight(null)
+    seats.focus(null)
     showRoofs(true)
     updateLens()
     title.textContent = 'Arraste para girar, role ou pince para aproximar. Toque num setor.'
@@ -117,6 +118,7 @@ async function start() {
   function showFacade() {
     screen = 'facade'
     highlight(null)
+    seats.focus(null)
     showRoofs(true)
     updateLens()
     title.textContent = 'Fachada · arraste para girar, role ou pince para aproximar'
@@ -131,6 +133,7 @@ async function start() {
     screen = 'sector'
     sectorId = id
     highlight(null)
+    seats.focus(id)
     showRoofs(false)
     updateLens()
     const name = data.sectors.find((s) => s.id === id)!.name
@@ -151,7 +154,7 @@ async function start() {
     outward.normalize()
     const center = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
-    const distance = Math.max(45, Math.max(size.x, size.z) * 0.62) * widen()
+    const distance = Math.max(32, Math.max(size.x, size.z) * 0.62) * widen()
     const position = center.clone().addScaledVector(outward, -distance)
     position.y = distance * 0.7
     flyToOrbit(position, center)
@@ -168,6 +171,7 @@ async function start() {
     sectorId = seat.sector
     current = seat
     highlight(null)
+    seats.focus(null)
     showRoofs(true)
     zoom = 1
     updateLens()
