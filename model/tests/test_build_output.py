@@ -77,6 +77,18 @@ class BuildOutputTest(unittest.TestCase):
         self.assertIn("social_vao", glb_names())
         self.assertIsNotNone(center)
 
+    def test_ground_reaches_past_the_horizon_so_the_view_has_no_edge(self):
+        gltf = glb_json()
+        node = next(n for n in gltf["nodes"] if n["name"] == "campo")
+        xs, zs = [], []
+        for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
+            box = gltf["accessors"][primitive["attributes"]["POSITION"]]
+            xs += [box["min"][0], box["max"][0]]
+            zs += [box["min"][2], box["max"][2]]
+        # A câmera enxerga até uns 1200 m (a névoa esconde o resto): o chão tem de passar disso.
+        self.assertGreater(max(xs) - min(xs), 4000)
+        self.assertGreater(max(zs) - min(zs), 4000)
+
     def test_size_under_5_mb(self):
         self.assertLess(GLB.stat().st_size, 5 * 1024 * 1024)
 
