@@ -248,3 +248,22 @@ def build_sector(sector):
             beam = [(x0 - px, z0 - pz), (end[0] - px, end[1] - pz), (end[0] + px, end[1] + pz), (x0 + px, z0 + pz)]
             roof.add([(x, info["height"] + 0.7, z) for x, z in beam], [(0, 1, 2, 3)], white)
         roof.build()
+
+
+def build_clubhouse():
+    """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
+    house = Mesh("sede")
+    white = material("sede", (0.80, 0.78, 0.70))
+    tile = material("telha", (0.35, 0.09, 0.04))
+    glass = material("janela", (0.05, 0.09, 0.12), 0.3)
+    x0, x1, z_back, z_face = -54.0, 60.0, -63.0, -76.8
+    middle, length = (x0 + x1) / 2, x1 - x0
+    house.box((middle, 4.5, (z_back + z_face) / 2), (length, 9, z_back - z_face), white)
+    house.box((middle, 9.4, (z_back + z_face) / 2), (length + 1, 0.8, z_back - z_face + 1), tile)
+    house.box((middle, 6.5, z_face + 4), (18, 13, 8.4), white)
+    house.box((middle, 13.4, z_face + 4), (19, 0.8, 9.4), tile)
+    for i in range(int(length / 5)):
+        x = x0 + 2.5 + i * 5
+        for y in (2.4, 6.2):
+            house.box((x, y, z_face - 0.3 if abs(x - middle) < 9 else z_face), (1.8, 2.4, 0.2), glass)
+    house.build()
