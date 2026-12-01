@@ -81,3 +81,35 @@ def figure(name, shirt, shorts, socks, sash, stride):
     data = obj.data
     bpy.data.objects.remove(obj)
     return data
+
+
+def build_players(length, width):
+    white = material("uniforme_branco", (0.80, 0.80, 0.80), 0.6)
+    black = material("uniforme_preto", (0.012, 0.012, 0.014), 0.6)
+    blue = material("uniforme_azul", (0.02, 0.09, 0.42), 0.6)
+    yellow = material("goleiro_amarelo", (0.75, 0.50, 0.0), 0.6)
+    green = material("goleiro_verde", (0.0, 0.35, 0.10), 0.6)
+    kits = [(white, black, white, black), (blue, white, blue, None)]
+    meshes = [[figure(f"atleta_{t}_{i}", *kit, stride) for i, stride in enumerate((0.04, 0.34))]
+              for t, kit in enumerate(kits)]
+    keepers = [figure("goleiro_0", yellow, black, yellow, None, 0.12),
+               figure("goleiro_1", green, black, green, None, 0.12)]
+    # 4-4-2 em frações de meio campo (x) e de meia largura (z).
+    formation = [(0.96, 0)] + [(0.68, z) for z in (-0.65, -0.22, 0.22, 0.65)] \
+        + [(0.40, z) for z in (-0.70, -0.25, 0.25, 0.70)] + [(0.13, -0.18), (0.13, 0.18)]
+    index = 0
+    for team, side in enumerate((-1, 1)):
+        for number, (fx, fz) in enumerate(formation):
+            # Pequeno desencontro para não parecer um tabuleiro.
+            jitter = math.sin(index * 12.9898) * 1.4 if number else 0
+            x, z = side * fx * length / 2 + jitter, side * fz * width / 2 - jitter
+            data = keepers[team] if number == 0 else meshes[team][(number + team) % 2]
+            player = bpy.data.objects.new(f"jogador_{index}", data)
+            player.location = (x, -z, 0)
+            player.rotation_euler = (0, 0, math.atan2(z, -x))  # virado para a bola
+            bpy.context.collection.objects.link(player)
+            index += 1
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.11, location=(0.4, 0, 0.13))
+    match_ball = bpy.context.object
+    match_ball.name = "bola"
+    match_ball.data.materials.append(material("bola", (0.9, 0.9, 0.9), 0.4))
