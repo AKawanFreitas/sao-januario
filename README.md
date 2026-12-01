@@ -13,3 +13,7 @@ Na vista, arraste para olhar e use as setas para mudar de lugar.
     npm --prefix web run dev
 
 `?fps` no fim do endereço mostra os quadros por segundo.
+
+## Gerar o modelo de novo (depois de mudar `data/stadium.json`)
+
+    blender --background --factory-startup --python-exit-code 1 --python model/build.py
