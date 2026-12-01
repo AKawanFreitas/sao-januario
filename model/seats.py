@@ -101,3 +101,32 @@ def _in_aisle(along, aisle):
         return False
     position = along % aisle["every"]
     return min(position, aisle["every"] - position) < aisle["width"] / 2
+
+
+def build_seats(config):
+    validate(config)
+    seats = []
+    for sector in config["sectors"]:
+        spacing = sector["seatSpacing"]
+        front_length = path_length(sector["front"])
+        eye = EYE_SEATED if sector["seated"] else EYE_STANDING
+        for row in range(1, sector["rows"] + 1):
+            line = offset_path(sector["front"], (row - 0.5) * sector["rowDepth"])
+            length = path_length(line)
+            count = math.floor(length / spacing + 1e-9)
+            start = (length - count * spacing) / 2
+            y = sector["baseHeight"] + (row - 1) * sector["rowRise"]
+            number = 0
+            for i in range(count):
+                s = start + (i + 0.5) * spacing
+                # `along`: posição medida na linha da frente, igual em todas as fileiras.
+                along = s / length * front_length
+                if _in_aisle(along, sector.get("aisle")):
+                    continue
+                number += 1
+                (x, z), (nx, nz) = point_at(line, s)
+                seats.append({"id": f"{sector['id']}-F{row}-L{number}", "sector": sector["id"],
+                              "row": row, "number": number, "x": round(x, 2), "y": round(y, 2),
+                              "z": round(z, 2), "eye": round(y + eye, 2),
+                              "rot": round(math.atan2(nx, nz), 4), "along": round(along, 2)})
+    return seats
