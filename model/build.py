@@ -24,7 +24,7 @@ OUT = ROOT / "web" / "public"
 def build_pitch(length, width):
     white = material("linha", (0.85, 0.85, 0.85))
     ground = Mesh("campo")
-    ground.box((10, -0.25, 0), (420, 0.4, 380), material("entorno", (0.16, 0.15, 0.14)))
+    ground.box((10, -0.25, 0), (6000, 0.4, 6000), material("entorno", (0.16, 0.15, 0.14)))
     ground.box((8, -0.22, -2), (172, 0.4, 96), material("grama_borda", (0.05, 0.17, 0.04)))
     stripes = 14
     for i in range(stripes):
