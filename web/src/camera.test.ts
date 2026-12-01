@@ -6,7 +6,7 @@ const horizontal = (vertical: number, aspect: number) =>
   (2 * Math.atan(Math.tan((vertical * Math.PI) / 360) * aspect) * 180) / Math.PI
 
 const seat = (row: number, number: number, along: number): Seat =>
-  ({ id: `a-F${row}-L${number}`, sector: 'a', row, number, along, x: 0, y: 0, z: 0, eye: 1, rot: 0 })
+  ({ id: `a-F${row}-L${number}`, sector: 'a', stand: 'a', row, number, along, x: 0, y: 0, z: 0, eye: 1, rot: 0 })
 const seats = [seat(1, 1, 0), seat(1, 2, 1), seat(2, 1, 0.1), seat(2, 2, 0.8)]
 
 describe('camera', () => {
