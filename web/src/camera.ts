@@ -24,3 +24,19 @@ export function neighbor(seats: Seat[], from: Seat, rows: number, steps: number)
   if (rows === 0) return row.find((s) => s.number === from.number + steps)
   return row.sort((a, b) => Math.abs(a.along - from.along) - Math.abs(b.along - from.along))[0]
 }
+
+/** Índice do lugar mais próximo do ponto tocado, a até `reach` metros. */
+export function nearestSeat(
+  seats: Seat[], point: { x: number; y: number; z: number }, reach = 1.2,
+): number | undefined {
+  let best: number | undefined
+  let distance = reach
+  seats.forEach((s, i) => {
+    const d = Math.hypot(s.x - point.x, s.y - point.y, s.z - point.z)
+    if (d < distance) {
+      best = i
+      distance = d
+    }
+  })
+  return best
+}
