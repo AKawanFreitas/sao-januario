@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { seatColor } from './colors'
 import { grassCanvas } from './grass'
+import { mergeStatic } from './merge'
 import type { Seat, SeatData } from './seats'
 
 export const SELECTED_COLOR = new THREE.Color(0xffd21f)
@@ -102,7 +103,7 @@ export async function createScene(canvas: HTMLCanvasElement, data: SeatData) {
   // Luz do lado da rua, para a fachada não ficar na sombra.
   const street = new THREE.DirectionalLight(0xfff2dd, 1.5)
   street.position.set(-20, 45, -90)
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x666660, 1.6), sun, street, gltf.scene)
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x666660, 1.6), sun, street, mergeStatic(gltf.scene))
 
   scene.add(buildGrass(renderer))
 
