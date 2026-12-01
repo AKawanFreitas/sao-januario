@@ -15,7 +15,9 @@
                 [92.9, -6.1], [92.5, 11.1], [90.1, 20.8], [85.7, 29.0], [79.0, 36.5], [73.2, 39.9],
                 [62.5, 43.2], [50.8, 44.2]],
       "rows": 24, "rowDepth": 0.8, "rowRise": 0.4, "baseHeight": 2.0, "seatSpacing": 0.6,
-      "aisle": { "every": 19.35, "width": 1.2 },
+      "aisle": null,
+      "gaps": [{ "along": 67.7, "width": 8.0, "rows": 4 }],
+      "canopy": { "from": 98.0, "to": 135.4 },
       "fence": { "distance": 2.0, "height": 2.2 },
       "roof": null
     },
