@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { seatColor } from './colors'
+import { grassCanvas } from './grass'
 import type { Seat, SeatData } from './seats'
 
 export const SELECTED_COLOR = new THREE.Color(0xffd21f)
@@ -61,6 +62,22 @@ function buildSeats(data: SeatData) {
   }
 }
 
+// Área gramada do modelo (a mesma de model/build.py).
+const FIELD = { x0: -78, z0: -50, width: 172, depth: 96 }
+
+/** Gramado com faixas, grão e desgaste, desenhado no navegador para não pesar o modelo. */
+function buildGrass(renderer: THREE.WebGLRenderer): THREE.Mesh {
+  const { x0, z0, width, depth } = FIELD
+  const pixels = Math.min(1536, renderer.capabilities.maxTextureSize)
+  const texture = new THREE.CanvasTexture(grassCanvas({ length: 104, width: 68 }, x0, z0, width, depth, pixels))
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy()
+  const geometry = new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2)
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ map: texture }))
+  mesh.position.set(x0 + width / 2, 0.02, z0 + depth / 2)
+  return mesh
+}
+
 export async function createScene(canvas: HTMLCanvasElement, data: SeatData) {
   const gltf = await new GLTFLoader().loadAsync('stadium.glb')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
@@ -75,6 +92,8 @@ export async function createScene(canvas: HTMLCanvasElement, data: SeatData) {
   const street = new THREE.DirectionalLight(0xfff2dd, 1.5)
   street.position.set(-20, 45, -90)
   scene.add(new THREE.HemisphereLight(0xffffff, 0x666660, 1.6), sun, street, gltf.scene)
+
+  scene.add(buildGrass(renderer))
 
   const seats = buildSeats(data)
   scene.add(...seats.meshes)
