@@ -13,3 +13,9 @@ SCALE = CENTER_HALF / (962 - AXIS_PX)
 def from_model(px, py):
     """Converte um ponto da foto da maquete para (u, h)."""
     return ((px - AXIS_PX) * SCALE, (GROUND_PX - py) * SCALE)
+
+
+def arch(u, spring, radius_u, radius_h, steps=16):
+    """Pontos de um arco (meia elipse) da esquerda para a direita."""
+    return [(u - radius_u * math.cos(math.pi * i / steps), spring + radius_h * math.sin(math.pi * i / steps))
+            for i in range(steps + 1)]
