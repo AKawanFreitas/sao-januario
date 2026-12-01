@@ -64,8 +64,8 @@ class BuildOutputTest(unittest.TestCase):
         payload = json.loads(SEATS.read_text(encoding="utf-8"))
         self.assertEqual(payload["seats"], build_seats(self.config))
         self.assertEqual([s["id"] for s in payload["sectors"]],
-                         ["social", "tribuna", "vip", "arquibancada", "visitante"])
-        self.assertEqual([s["id"] for s in payload["stands"]], ["social", "curva", "leste"])
+                         ["social", "tribuna", "vip", "camarote", "arquibancada", "visitante"])
+        self.assertEqual([s["id"] for s in payload["stands"]], ["social", "curva", "curva_camarote", "leste"])
         self.assertGreater(payload["stands"][0]["frontLength"], 100)
         used = {s["sector"] for s in payload["seats"]}
         self.assertEqual(used, {s["id"] for s in payload["sectors"]})
