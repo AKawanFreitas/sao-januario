@@ -34,6 +34,11 @@
   telas de setor e de lugar.
 - Sem conferir: movimento reduzido, leitor de tela e celular de verdade.
 
+## Intro em canvas (2026-12-01)
+- Desenhada num canvas (antes eram cerca de 200 linhas SVG animadas) e só redesenha enquanto algo
+  se mexe. Conferidos: cores, chegada pelos dois lados, azulejos acendendo sob o mouse, celular
+  emulado e entrada no estádio. Fluidez em celular de verdade não foi medida.
+
 ## Reprovado pelo dono do projeto antes desta versão
 - Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
 
