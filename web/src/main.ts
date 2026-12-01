@@ -154,7 +154,7 @@ async function start() {
     outward.normalize()
     const center = box.getCenter(new THREE.Vector3())
     const size = box.getSize(new THREE.Vector3())
-    const distance = Math.max(32, Math.max(size.x, size.z) * 0.62) * widen()
+    const distance = Math.max(48, Math.max(size.x, size.z) * 0.62) * widen()
     const position = center.clone().addScaledVector(outward, -distance)
     position.y = distance * 0.7
     flyToOrbit(position, center)
