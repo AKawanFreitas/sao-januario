@@ -34,6 +34,8 @@ async function start() {
   controls.maxDistance = 320
   controls.maxPolarAngle = 1.45
   controls.screenSpacePanning = false
+  // O controle aplica zoom e arrasto dentro dos próprios eventos: é aqui que se sabe que mudou.
+  controls.addEventListener('change', () => { dirty = true })
 
   let screen: Screen = 'stadium'
   let sectorId = data.sectors[0].id
