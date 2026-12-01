@@ -29,6 +29,11 @@
   menu em uma linha na largura de celular.
 - Sem conferir em celular de verdade: inércia, pinça e desempenho.
 
+## Visual novo (2026-12-01)
+- Conferidos: intro (computador e celular emulado), entrar, menu com cores dos setores,
+  telas de setor e de lugar.
+- Sem conferir: movimento reduzido, leitor de tela e celular de verdade.
+
 ## Reprovado pelo dono do projeto antes desta versão
 - Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
 
