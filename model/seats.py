@@ -130,6 +130,22 @@ def _in_gap(row, along, gaps):
     return any(row <= g["rows"] and abs(along - g["along"]) <= g["width"] / 2 for g in gaps)
 
 
+def box_floor(sector):
+    return sector["baseHeight"] + sector["rows"] * sector["rowRise"] + BOX_FLOOR_GAP
+
+
+def box_edges(boxes):
+    """Limites de cada camarote, em metros medidos ao longo da frente."""
+    count = int((boxes["to"] - boxes["from"]) / boxes["width"] + 1e-9)
+    return [boxes["from"] + i * boxes["width"] for i in range(count + 1)]
+
+
+def at_depth(front, depth, along):
+    """Ponto e normal a `depth` metros atrás da frente, na posição `along` (medida na frente)."""
+    line = offset_path(front, depth)
+    return point_at(line, along / path_length(front) * path_length(line))
+
+
 def column_positions(front_length, every):
     """Posições das colunas da cobertura, medidas ao longo da frente."""
     return [every / 2 + i * every for i in range(math.ceil(front_length / every)) if every / 2 + i * every < front_length]
