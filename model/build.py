@@ -323,6 +323,25 @@ def build_canopy(sector, white):
     mesh.build()
 
 
+def build_press(sector, white, dark):
+    """Cabines de imprensa no alto da arquibancada."""
+    front, info = sector["front"], sector["press"]
+    total = sector["rows"] * sector["rowDepth"]
+    base = sector["baseHeight"] + sector["rows"] * sector["rowRise"] + 0.2
+    mesh = Mesh(f"{sector['id']}_cabines")
+    face = portion(offset_path(front, total - 0.4), info["from"], info["to"])
+    back = portion(offset_path(front, total + 3.0), info["from"], info["to"])
+    for line in (face, back):
+        for a, b in segments(line):
+            wall(mesh, [a], [b], base, base + 3.4, white)
+    glass = portion(offset_path(front, total - 0.5), info["from"] + 1, info["to"] - 1)
+    for a, b in segments(glass):
+        wall(mesh, [a], [b], base + 1.2, base + 2.6, dark)
+    count = min(len(face), len(back))
+    ribbon(mesh, face[:count], back[:count], base + 3.4, white)
+    mesh.build()
+
+
 def build_clubhouse():
     """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
     house = Mesh("sede")
