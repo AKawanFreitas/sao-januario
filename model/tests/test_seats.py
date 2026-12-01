@@ -106,3 +106,21 @@ class ColumnsAndTicketsTest(unittest.TestCase):
         c["sectors"].append(second)
         numbers = [s["number"] for s in build_seats(c) if s["sector"] == "social" and s["row"] == 1]
         self.assertEqual(numbers, list(range(1, 41)))
+
+
+class BoxesTest(unittest.TestCase):
+    BOXES = {"from": 0.0, "to": 10.0, "width": 2.4, "places": 4, "ticket": "camarote"}
+
+    def test_each_box_has_its_places_behind_the_last_row(self):
+        seats = [s for s in build_seats(with_sector(boxes=self.BOXES)) if s["sector"] == "camarote"]
+        self.assertEqual(len(seats), 16)  # 4 camarotes de 4 lugares
+        self.assertEqual(sorted({s["row"] for s in seats}), [1, 2, 3, 4])
+        first = seats[0]
+        self.assertEqual((first["id"], first["stand"]), ("camarote-F1-L1", "social_camarote"))
+        self.assertAlmostEqual(first["y"], 2.8)
+        self.assertAlmostEqual(first["eye"] - first["y"], 1.45)
+        self.assertAlmostEqual(first["z"], -43.3)
+
+    def test_bad_box_values_are_named(self):
+        with self.assertRaisesRegex(ValueError, "boxes.places"):
+            validate(with_sector(boxes=dict(self.BOXES, places=0)))
