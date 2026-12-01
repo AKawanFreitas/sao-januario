@@ -23,7 +23,8 @@ class BuildOutputTest(unittest.TestCase):
         cls.config = load_config(str(ROOT / "data" / "stadium.json"))
 
     def test_expected_objects(self):
-        expected = {"campo", "linhas", "gols", "bola", "placar", "mastro", "sede", "bancos"}
+        expected = {"campo", "linhas", "gols", "bola", "placar", "mastro", "sede", "bancos",
+                    "fachada_central", "fachada_alas", "azulejo", "portao", "bandeiras"}
         expected |= {f"jogador_{i}" for i in range(22)}
         for sector in self.config["sectors"]:
             sid = sector["id"]
