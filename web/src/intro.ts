@@ -110,15 +110,7 @@ export function assemble(strokes: Stroke[]): Piece[] {
   }))
 }
 
-export const shouldShowIntro = (hash: string, seen: boolean): boolean => !seen && (hash === '' || hash === '#/')
-
-const SEEN = 'sao-januario:intro'
-
-const read = (): boolean => {
-  try { return sessionStorage.getItem(SEEN) === '1' } catch { return false }
-}
-
-/** Mostra a intro e devolve como liberar a entrada quando o estádio estiver pronto. */
+/** Mostra a intro em toda abertura e devolve como liberar a entrada quando o estádio estiver pronto. */
 export function createIntro(root: HTMLElement, app: HTMLElement[]) {
   const button = root.querySelector('button')!
   const status = root.querySelector<HTMLElement>('[data-status]')!
@@ -126,13 +118,7 @@ export function createIntro(root: HTMLElement, app: HTMLElement[]) {
   const leave = () => {
     root.classList.add('leaving')
     for (const element of app) element.inert = false
-    try { sessionStorage.setItem(SEEN, '1') } catch { /* sem armazenamento: a intro volta na próxima */ }
     window.setTimeout(() => { root.hidden = true }, 600)
-  }
-
-  if (!shouldShowIntro(location.hash, read())) {
-    root.hidden = true
-    return { progress: () => {}, ready: () => {}, fail: () => {} }
   }
 
   svg.setAttribute('viewBox', `0 0 ${VIEW.width} ${VIEW.height}`)
