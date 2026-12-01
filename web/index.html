@@ -3,41 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
   <title>São Januário 3D</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #111; color: #fff; font: 16px/1.4 system-ui, sans-serif; }
-    body { display: flex; flex-direction: column; height: 100dvh; }
-    header, footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; }
-    h1 { font-size: 1rem; margin: 0; flex: 1; }
-    canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; display: block; }
-    button, select { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #777; background: #222; color: #fff; }
-    button { cursor: pointer; touch-action: manipulation; user-select: none; transition: background .15s, border-color .15s; }
-    button:hover { background: #333; }
-    button:active { background: #444; }
-    button[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
-    #tip { position: fixed; left: 0; top: 0; pointer-events: none; background: #000c; padding: 4px 10px; border-radius: 6px; font-size: .9rem; white-space: nowrap; }
-    form, #sectors, #moves { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
-    /* Menu de setores numa linha só, que desliza no celular. */
-    #sectors { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: thin; padding-bottom: 6px; }
-    #sectors button { white-space: nowrap; flex: none; }
-    [hidden] { display: none !important; }
-    small { margin-left: auto; color: #bbb; }
-  </style>
 </head>
 <body>
-  <header>
-    <button id="back" type="button" hidden>Voltar</button>
-    <h1 id="title" aria-live="polite">Carregando o estádio…</h1>
+  <section id="intro" role="dialog" aria-labelledby="intro-title">
+    <svg aria-hidden="true" preserveAspectRatio="xMidYMax meet"></svg>
+    <h1 id="intro-title">São Januário</h1>
+    <p data-status aria-live="polite">Preparando o estádio</p>
+    <button type="button" disabled>Entrar no estádio</button>
+    <small>Demonstração não oficial, desde a fachada de 1927 até o seu lugar.</small>
+  </section>
+
+  <canvas id="canvas"></canvas>
+  <header id="bar">
+    <button id="back" type="button" aria-label="Voltar" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div aria-live="polite">
+      <h2 id="title">São Januário</h2>
+      <p id="hint">Carregando o estádio</p>
+    </div>
     <span id="fps" hidden></span>
   </header>
-  <canvas id="canvas"></canvas>
-  <footer>
-    <div id="sectors" hidden></div>
+
+  <footer id="dock">
     <form id="picker" hidden>
       <select id="row" aria-label="Fileira"></select>
       <select id="number" aria-label="Lugar"></select>
-      <button type="submit">Ver a vista</button>
+      <button type="submit" class="primary">Ver a vista</button>
     </form>
     <div id="moves" hidden>
       <button type="button" data-rows="0" data-steps="1" aria-label="Lugar à esquerda">←</button>
@@ -45,6 +39,7 @@
       <button id="up" type="button" data-rows="1" data-steps="0">Subir fileira</button>
       <button id="down" type="button" data-rows="-1" data-steps="0">Descer fileira</button>
     </div>
+    <nav id="sectors" aria-label="Setores" hidden></nav>
     <small>Demonstração não oficial. A vista é aproximada. Contorno: © colaboradores do OpenStreetMap.</small>
   </footer>
   <div id="tip" hidden></div>
