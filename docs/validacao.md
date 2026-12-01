@@ -18,6 +18,9 @@
 - Colunas da Social (vistas de um lugar atrás de uma) e destaque dos setores VIP, Tribuna e
   Arquibancada. Visitante também conferido.
 
+- Camarotes: escolha pela lista, vista de dentro (1, 2 e 20) e troca de camarote por botão.
+  Toque direto num camarote na tela do setor não foi conferido.
+
 ## Reprovado pelo dono do projeto antes desta versão
 - Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
 
