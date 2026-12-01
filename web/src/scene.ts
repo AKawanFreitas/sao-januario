@@ -7,7 +7,6 @@ import { mergeStatic } from './merge'
 import type { Seat, SeatData } from './seats'
 
 export const SELECTED_COLOR = new THREE.Color(0xffd21f)
-const FOCUS_COLOR = new THREE.Color(0x2f80ed)
 const TONES = {
   black: new THREE.Color(0x151515),
   white: new THREE.Color(0xe6e6e6),
@@ -57,12 +56,13 @@ function buildSeats(data: SeatData) {
     mesh.setColorAt(slot, color)
     mesh.instanceColor!.needsUpdate = true
   }
-  /** Tinge de azul os lugares do setor escolhido; `null` volta à pintura normal. */
-  const focus = (sector: string | null) => {
+  /** Tinge os lugares do setor escolhido com a cor dele; `null` volta à pintura normal. */
+  const focus = (sector: string | null, tint = '#ffffff') => {
+    const color = new THREE.Color(tint)
     data.seats.forEach((seat, i) => {
       const { mesh, slot } = place[i]
       const chosen = sector !== null && seat.sector === sector
-      mesh.setColorAt(slot, chosen ? colors[i].clone().lerp(FOCUS_COLOR, 0.65) : colors[i])
+      mesh.setColorAt(slot, chosen ? colors[i].clone().lerp(color, 0.72) : colors[i])
     })
     for (const mesh of meshes) mesh.instanceColor!.needsUpdate = true
   }
