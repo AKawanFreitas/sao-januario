@@ -18,9 +18,11 @@ function chair(): THREE.BufferGeometry {
   return mergeGeometries([pan, back])
 }
 
-/** Lugar em pé: faixa pintada no degrau. */
+/** Lugar em pé: a pintura cobre o piso e o espelho do degrau, como no estádio. */
 function stepMark(): THREE.BufferGeometry {
-  return new THREE.BoxGeometry(0.6, 0.04, 0.72).translate(0, 0.02, 0)
+  const tread = new THREE.BoxGeometry(0.61, 0.03, 0.8).translate(0, 0.015, 0)
+  const riser = new THREE.BoxGeometry(0.61, 0.4, 0.03).translate(0, -0.18, -0.41)
+  return mergeGeometries([tread, riser])
 }
 
 function buildSeats(data: SeatData) {
