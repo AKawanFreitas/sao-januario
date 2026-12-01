@@ -1,8 +1,9 @@
 """Valida data/stadium.json e calcula a posição de cada lugar (sem bpy).
 
-Cada setor é descrito pela linha da frente (`front`), uma lista de pontos [x, z] em metros,
-percorrida do lado oeste para o norte e depois para o leste. As fileiras são cópias dessa
-linha afastadas do campo.
+Cada arquibancada (`sectors` no arquivo) é descrita pela linha da frente (`front`), uma lista
+de pontos [x, z] em metros, percorrida do lado oeste para o norte e depois para o leste. As
+fileiras são cópias dessa linha afastadas do campo. O setor do ingresso (`ticket`) pode mudar
+em trechos da arquibancada (`areas`).
 """
 import json
 import math
@@ -52,6 +53,18 @@ def validate(config):
         _group(sector, "fence", ("distance", "height"))
         _group(sector, "roof", ("height", "depth"), optional=True)
         _group(sector, "aisle", ("every", "width"), optional=True)
+        columns = (sector.get("roof") or {}).get("columns")
+        if columns is not None:
+            for key in ("every", "depth", "size"):
+                _positive(columns.get(key), f"{prefix}.roof.columns.{key}")
+        for area in sector.get("areas", []):
+            _number(area.get("from"), f"{prefix}.areas.from")
+            _positive(area.get("to"), f"{prefix}.areas.to")
+            if not area.get("ticket") or area["from"] >= area["to"]:
+                raise ValueError(f"{prefix}.areas precisa de ticket e de from menor que to")
+        for gap in sector.get("gaps", []):
+            for key in ("along", "width", "rows"):
+                _positive(gap.get(key), f"{prefix}.gaps.{key}")
         for gap in sector.get("gaps", []):
             for key in ("along", "width", "rows"):
                 _positive(gap.get(key), f"{prefix}.gaps.{key}")
