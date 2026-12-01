@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assemble, facadeStrokes, PALETTE, VIEW } from './facade'
+import { assemble, facadeStrokes, FLAG_COLORS, PALETTE, VIEW } from './facade'
 
 const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
 
@@ -32,8 +32,27 @@ describe('cores da fachada', () => {
   })
   it('pinta as paredes, os vidros e o painel de azulejos com formas fechadas', () => {
     const filled = facadeStrokes().filter((s) => s.fill)
-    expect(new Set(filled.map((s) => s.fill))).toEqual(new Set(['parede', 'vidro', 'azulejo']))
+    const kinds = new Set(filled.map((s) => s.fill))
+    for (const kind of ['parede', 'vidro', 'azulejo']) expect(kinds.has(kind as never)).toBe(true)
     for (const { d } of filled) expect(d.endsWith('Z'), d).toBe(true)
+  })
+  it('traz o brasão sobre o painel de azulejos, com escudo, navio e cruz', () => {
+    const crest = facadeStrokes().filter((s) => s.part === 'brasao')
+    expect(crest.length).toBeGreaterThanOrEqual(6)
+    expect(crest.some((s) => s.fill === 'preto')).toBe(true)
+    expect(crest.some((s) => s.fill === 'rubro')).toBe(true)
+    // Fica sobre o painel (x de 475 a 581, y de 168 a 330).
+    for (const { d } of crest) {
+      const values = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
+      values.forEach((v, i) => (i % 2 === 0 ? expect(v).toBeGreaterThan(470) : expect(v).toBeGreaterThan(160)))
+      values.forEach((v, i) => (i % 2 === 0 ? expect(v).toBeLessThan(586) : expect(v).toBeLessThan(335)))
+    }
+  })
+  it('desenha as três bandeiras com as cores de verdade', () => {
+    const flags = facadeStrokes().filter((s) => s.part === 'bandeira' && s.fill)
+    const kinds = new Set(flags.map((s) => s.fill))
+    for (const kind of ['verde', 'ouro', 'mar', 'rubro', 'preto', 'branco']) expect(kinds.has(kind as never)).toBe(true)
+    expect(Object.keys(FLAG_COLORS).sort()).toEqual(['branco', 'mar', 'ouro', 'preto', 'rubro', 'verde'])
   })
   it('desenha as formas pintadas antes das linhas, para as linhas ficarem por cima', () => {
     const strokes = facadeStrokes()
