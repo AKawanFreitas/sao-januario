@@ -83,6 +83,10 @@ async function start() {
   }
 
   function flyToOrbit(position: THREE.Vector3, target: THREE.Vector3) {
+    // Na fachada o giro fica na frente do prédio, sem entrar nele.
+    const front = screen === 'facade'
+    controls.minAzimuthAngle = front ? Math.PI - 1 : -Infinity
+    controls.maxAzimuthAngle = front ? -Math.PI + 1 : Infinity
     const aim = new THREE.PerspectiveCamera()
     aim.position.copy(position)
     aim.lookAt(target)
