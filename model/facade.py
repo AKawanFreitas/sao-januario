@@ -207,3 +207,30 @@ def build_central(c):
         half = inner_u * math.sqrt(max(0, 1 - ((h - spring) / inner_h) ** 2))
         block(mesh, -half, half, h - 0.07, h + 0.07, front + 0.16, c["ferro"])
     mesh.build()
+
+
+def build_tiles(c):
+    """Painel de azulejos no frontão e faixas das alas (desenho abstrato, sem escudo)."""
+    mesh = Mesh("azulejo")
+    shape = [from_model(*p) for p in ((470, 332), (470, 254), (494, 246), (498, 208), (528, 168), (558, 208),
+                                      (562, 246), (586, 254), (586, 332))]
+    prism(mesh, shape, 1.1, 1.38, c["branco"])
+    centre_u, centre_h = from_model(528, 262)
+    prism(mesh, [(centre_u + (u - centre_u) * 0.9, centre_h + (h - centre_h) * 0.92) for u, h in shape],
+          1.1, 1.45, c["azul"])
+    for row in range(9):
+        h = from_model(0, 322)[1] + row * 0.52
+        half = 1.5 if h < from_model(0, 250)[1] else 0.75
+        for i in range(-4, 5):
+            u = i * 0.42 + (0.21 if row % 2 else 0)
+            if abs(u) < half:
+                disc(mesh, u, h, 0.13, 0.18, 1.49, c["azul_claro"], 1.4, 6)
+    u, h = from_model(528, 214)
+    disc(mesh, u, h, 0.72, 0.8, 1.55, c["ouro"], 1.4)
+    disc(mesh, u, h, 0.5, 0.58, 1.6, c["ferro"], 1.4)
+    for u, kind in wing_bays(HALF, 8):
+        if kind == "arco":
+            block(mesh, u - 1.8, u + 1.8, 3.55, 4.45, 0.14, c["azul"])
+            for i in range(-4, 5):
+                disc(mesh, u + i * 0.38, 4.0, 0.12, 0.3, 0.19, c["azul_claro"], 0.1, 6)
+    mesh.build()
