@@ -59,3 +59,38 @@ def load_config(path):
         config = json.load(file)
     validate(config)
     return config
+
+
+def _normal(a, b):
+    """Normal unitária do trecho a->b, apontando para fora do campo."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    length = math.hypot(dx, dz)
+    return (dz / length, -dx / length)
+
+
+def offset_path(points, distance):
+    """Copia a linha afastada `distance` metros do campo (negativo: para dentro)."""
+    normals = [_normal(a, b) for a, b in zip(points, points[1:])]
+    result = []
+    for i, (x, z) in enumerate(points):
+        before = normals[max(i - 1, 0)]
+        after = normals[min(i, len(normals) - 1)]
+        # Junção em meia-esquadria: mantém a distância nos dois trechos.
+        scale = distance / (1 + before[0] * after[0] + before[1] * after[1])
+        result.append((x + (before[0] + after[0]) * scale, z + (before[1] + after[1]) * scale))
+    return result
+
+
+def path_length(points):
+    return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+
+
+def point_at(points, distance):
+    """Ponto a `distance` metros do início e a normal do trecho onde ele cai."""
+    for a, b in zip(points, points[1:]):
+        length = math.dist(a, b)
+        if distance <= length or b is points[-1]:
+            t = distance / length
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), _normal(a, b)
+        distance -= length
+    raise ValueError("linha vazia")
