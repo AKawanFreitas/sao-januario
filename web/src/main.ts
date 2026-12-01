@@ -179,6 +179,10 @@ async function start() {
     title.textContent = `${seatLabel(data, seat)} · arraste para olhar`
     sectorList.hidden = picker.hidden = true
     moves.hidden = back.hidden = false
+    // Subir/descer fileira vira trocar de camarote.
+    const rowName = data.sectors.find((s) => s.id === seat.sector)!.rowName
+    $('up').textContent = rowName ? `Próximo ${rowName.toLowerCase()}` : 'Subir fileira'
+    $('down').textContent = rowName ? `${rowName} anterior` : 'Descer fileira'
     look = initialLook(seat)
     shown = { ...look }
     const rotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(look.pitch, look.yaw, 0, 'YXZ'))
