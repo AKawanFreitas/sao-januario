@@ -98,6 +98,6 @@ export async function createScene(canvas: HTMLCanvasElement, data: SeatData) {
   const seats = buildSeats(data)
   scene.add(...seats.meshes)
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1200)
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.3, 1200)
   return { scene, camera, renderer, seats }
 }
