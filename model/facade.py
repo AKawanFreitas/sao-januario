@@ -54,3 +54,20 @@ def disc(mesh, u, h, ru, rh, front, mat, back=-0.1, steps=20):
 def arched(u, h0, spring, half):
     """Contorno de um vão com topo em arco."""
     return [(u - half, h0)] + arch(u, spring, half, half, 12) + [(u + half, h0)]
+
+
+def window(mesh, c, u, h0, h1, width, front, round_top=False, columns=2, rows=3):
+    """Janela com moldura branca, vidro e caixilhos. `h1` é o topo (ou o início do arco)."""
+    half = width / 2
+    if round_top:
+        prism(mesh, arched(u, h0 - 0.18, h1, half + 0.18), -0.1, front + 0.08, c["branco"])
+        prism(mesh, arched(u, h0, h1, half), -0.1, front + 0.12, c["vidro"])
+    else:
+        block(mesh, u - half - 0.18, u + half + 0.18, h0 - 0.18, h1 + 0.18, front + 0.08, c["branco"])
+        block(mesh, u - half, u + half, h0, h1, front + 0.12, c["vidro"])
+    for i in range(1, columns + 1):
+        x = u - half + i * width / (columns + 1)
+        block(mesh, x - 0.035, x + 0.035, h0, h1 + (half * 0.8 if round_top else 0), front + 0.15, c["branco"])
+    for i in range(1, rows + 1):
+        y = h0 + i * (h1 - h0) / (rows + 1)
+        block(mesh, u - half, u + half, y - 0.035, y + 0.035, front + 0.15, c["branco"])
