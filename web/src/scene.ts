@@ -90,8 +90,10 @@ function buildGrass(renderer: THREE.WebGLRenderer): THREE.Mesh {
   return mesh
 }
 
-export async function createScene(canvas: HTMLCanvasElement, data: SeatData) {
-  const gltf = await new GLTFLoader().loadAsync('stadium.glb')
+export async function createScene(
+  canvas: HTMLCanvasElement, data: SeatData, onProgress: (fraction: number) => void,
+) {
+  const gltf = await new GLTFLoader().loadAsync('stadium.glb', (e) => { if (e.total) onProgress(e.loaded / e.total) })
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
 
