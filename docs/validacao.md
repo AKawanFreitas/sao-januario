@@ -6,6 +6,9 @@
 - Tempo de desenho medido: cerca de 12 ms por quadro (967 x 812, vídeo Intel integrado).
 - Largura de celular emulada: só a tela do estádio.
 
+- Desenho das arquibancadas refeito conforme a foto: conferidas a vista geral, os setores
+  e a vista de Social F16; ainda sem avaliação do dono do projeto.
+
 ## Reprovado pelo dono do projeto antes desta versão
 - Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
 
