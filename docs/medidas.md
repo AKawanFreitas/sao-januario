@@ -24,6 +24,16 @@ repositório). As proporções do corpo central vêm da foto de uma maquete, e a
 fonte que cita 274 m de fachada, o que não foi conferido. O painel de azulejos é um desenho
 abstrato e não há escudo do clube.
 
+## Camarotes, gramado, jogadores e bancos
+- Camarotes no alto da curva (norte), de 0 a 108 m da linha da frente, conforme um mapa de
+  setores mostrado pelo dono do projeto. Altura e arcada estimadas por fotos.
+- Esse mapa também indica: área de sócios a oeste (com tribuna de honra ao centro), área VIP
+  no trecho noroeste da curva, torcida visitante no sul do lado leste e imprensa no meio do
+  lado leste. **Essa divisão ainda não foi aplicada aos setores do site.**
+- Gramado (faixas e desgaste), jogadores, redes e bancos são ilustrativos.
+- Uma foto de dentro da Social mostra colunas da marquise **à frente das fileiras de cima**.
+  O modelo ainda não tem essas colunas: a vista desses lugares está otimista.
+
 ## Chutes
 | Valor | Social | Curva | Leste |
 |---|---|---|---|
