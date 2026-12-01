@@ -1,0 +1,6 @@
+node_modules/
+dist/
+__pycache__/
+*.blend
+*.blend1
+.superpowers/
