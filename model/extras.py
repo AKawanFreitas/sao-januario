@@ -27,3 +27,15 @@ def build_nets(length):
                 mesh.box((depth, top / 2, z), (NET, top, NET), cord)
             mesh.box((depth, top, 0), (NET, NET, 7.32), cord)
     mesh.build()
+
+
+def build_corner_flags(length, width):
+    mesh = Mesh("bandeirinhas")
+    pole = material("haste", (0.85, 0.85, 0.85), 0.5)
+    cloth = material("pano", (0.75, 0.55, 0.0))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = sx * length / 2, sz * width / 2
+            tube(mesh, (x, 0, z), (x, 1.5, z), 0.02, 0.02, pole)
+            mesh.add([(x, 1.5, z), (x - sx * 0.45, 1.36, z), (x, 1.22, z)], [(0, 1, 2)], cloth)
+    mesh.build()
