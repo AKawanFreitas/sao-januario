@@ -250,6 +250,13 @@ def build_sector(sector):
         roof.build()
 
 
+def portion(line, start, end, step=3.0):
+    """Trecho da linha entre `start` e `end` metros, em pontos próximos."""
+    end = min(end, path_length(line))
+    count = max(1, math.ceil((end - start) / step))
+    return [point_at(line, start + (end - start) * i / count)[0] for i in range(count + 1)]
+
+
 def build_clubhouse():
     """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
     house = Mesh("sede")
