@@ -106,6 +106,11 @@ def _in_aisle(along, aisle):
     return min(position, aisle["every"] - position) < aisle["width"] / 2
 
 
+def _in_gap(row, along, gaps):
+    """Vãos de acesso: tiram os lugares das primeiras fileiras."""
+    return any(row <= g["rows"] and abs(along - g["along"]) <= g["width"] / 2 for g in gaps)
+
+
 def build_seats(config):
     validate(config)
     seats = []
@@ -124,7 +129,7 @@ def build_seats(config):
                 s = start + (i + 0.5) * spacing
                 # `along`: posição medida na linha da frente, igual em todas as fileiras.
                 along = s / length * front_length
-                if _in_aisle(along, sector.get("aisle")):
+                if _in_aisle(along, sector.get("aisle")) or _in_gap(row, along, sector.get("gaps", [])):
                     continue
                 number += 1
                 (x, z), (nx, nz) = point_at(line, s)
