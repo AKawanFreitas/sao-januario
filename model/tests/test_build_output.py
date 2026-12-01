@@ -11,10 +11,14 @@ GLB = ROOT / "web" / "public" / "stadium.glb"
 SEATS = ROOT / "web" / "public" / "seats.json"
 
 
-def glb_names():
+def glb_json():
     data = GLB.read_bytes()
     length = struct.unpack_from("<I", data, 12)[0]
-    return {node["name"] for node in json.loads(data[20:20 + length])["nodes"]}
+    return json.loads(data[20:20 + length])
+
+
+def glb_names():
+    return {node["name"] for node in glb_json()["nodes"]}
 
 
 class BuildOutputTest(unittest.TestCase):
@@ -24,16 +28,33 @@ class BuildOutputTest(unittest.TestCase):
 
     def test_expected_objects(self):
         expected = {"campo", "linhas", "gols", "bola", "placar", "mastro", "sede", "bancos",
-                    "fachada_central", "fachada_alas", "azulejo", "portao", "bandeiras"}
+                    "fachada_central", "fachada_alas", "azulejo", "portao", "bandeiras",
+                    "redes", "bandeirinhas"}
         expected |= {f"jogador_{i}" for i in range(22)}
         for sector in self.config["sectors"]:
             sid = sector["id"]
             expected |= {f"{sid}_degraus", f"{sid}_grade", f"{sid}_muro"}
             for key, name in (("roof", "cobertura"), ("gaps", "vao"), ("press", "cabines"),
-                              ("canopy", "cobertura")):
+                              ("canopy", "cobertura"), ("boxes", "camarotes"),
+                              ("boxes", "camarote_cobertura")):
                 if sector.get(key):
                     expected.add(f"{sid}_{name}")
         self.assertEqual(expected - glb_names(), set())
+
+    def test_players_have_human_size_and_share_their_meshes(self):
+        gltf = glb_json()
+        players = [n for n in gltf["nodes"] if n["name"].startswith("jogador_")]
+        meshes = {n["mesh"] for n in players}
+        self.assertLessEqual(len(meshes), 8)
+        for index in meshes:
+            tops, bottoms = [], []
+            for primitive in gltf["meshes"][index]["primitives"]:
+                accessor = gltf["accessors"][primitive["attributes"]["POSITION"]]
+                tops.append(accessor["max"][1])
+                bottoms.append(accessor["min"][1])
+            self.assertAlmostEqual(max(tops), 1.8, delta=0.1)
+            self.assertAlmostEqual(min(bottoms), 0.0, delta=0.05)
+        self.assertGreater(sum(len(gltf["meshes"][i]["primitives"]) for i in meshes), 12)
 
     def test_size_under_5_mb(self):
         self.assertLess(GLB.stat().st_size, 5 * 1024 * 1024)
