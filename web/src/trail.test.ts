@@ -3,7 +3,7 @@ import { Trail } from './trail'
 
 describe('rastro do mouse no azulejo', () => {
   it('acende o azulejo sob o mouse e, mais fraco, os vizinhos', () => {
-    const trail = new Trail(72)
+    const trail = new Trail(84)
     trail.touch(100, 100)
     const cells = trail.cells()
     const under = cells.find((c) => c.cx === 1 && c.cy === 1)!
@@ -13,7 +13,7 @@ describe('rastro do mouse no azulejo', () => {
     expect(next.value).toBeLessThan(under.value)
   })
   it('apaga devagar e some sozinho', () => {
-    const trail = new Trail(72)
+    const trail = new Trail(84)
     trail.touch(100, 100)
     trail.step(0.5)
     const half = trail.cells().find((c) => c.cx === 1 && c.cy === 1)!.value
@@ -24,7 +24,7 @@ describe('rastro do mouse no azulejo', () => {
     expect(trail.active()).toBe(false)
   })
   it('passar de novo pelo mesmo azulejo reacende por inteiro', () => {
-    const trail = new Trail(72)
+    const trail = new Trail(84)
     trail.touch(100, 100)
     trail.step(0.6)
     trail.touch(110, 90)
