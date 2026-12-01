@@ -351,6 +351,19 @@ def build_rim(sector, white):
         mesh.build()
 
 
+def build_dugouts():
+    """Bancos de reservas junto à lateral leste."""
+    mesh = Mesh("bancos")
+    shell = material("banco", (0.02, 0.18, 0.08), 0.4)
+    white = material("muro", (0.62, 0.61, 0.57))
+    for x in (-14, 14):
+        mesh.box((x, 1.9, 37.8), (8, 0.15, 1.8), shell)
+        mesh.box((x, 0.95, 38.65), (8, 1.9, 0.1), shell)
+        for dx in (-4, 4):
+            mesh.box((x + dx, 0.95, 37.8), (0.12, 1.9, 1.8), white)
+    mesh.build()
+
+
 def build_clubhouse():
     """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
     house = Mesh("sede")
@@ -395,6 +408,7 @@ def main():
     build_players(length, width)
     build_south_end()
     build_clubhouse()
+    build_dugouts()
     for sector in config["sectors"]:
         build_sector(sector)
 
