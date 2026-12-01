@@ -17,3 +17,10 @@ export function ease(t: number): number {
   const c = Math.min(1, Math.max(0, t))
   return c < 0.5 ? 4 * c * c * c : 1 - (-2 * c + 2) ** 3 / 2
 }
+
+/** Lugar vizinho: `rows` fileiras acima/abaixo ou `steps` números ao lado. */
+export function neighbor(seats: Seat[], from: Seat, rows: number, steps: number): Seat | undefined {
+  const row = seats.filter((s) => s.sector === from.sector && s.row === from.row + rows)
+  if (rows === 0) return row.find((s) => s.number === from.number + steps)
+  return row.sort((a, b) => Math.abs(a.along - from.along) - Math.abs(b.along - from.along))[0]
+}
