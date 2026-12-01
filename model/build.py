@@ -90,3 +90,53 @@ class Mesh:
         obj.location = to_blender(*self.origin)
         bpy.context.collection.objects.link(obj)
         return obj
+
+
+def build_pitch(length, width):
+    white = material("linha", (0.85, 0.85, 0.85))
+    ground = Mesh("campo")
+    ground.box((10, -0.25, 0), (420, 0.4, 380), material("entorno", (0.16, 0.15, 0.14)))
+    ground.box((8, -0.22, -2), (172, 0.4, 96), material("grama_borda", (0.05, 0.17, 0.04)))
+    stripes = 14
+    for i in range(stripes):
+        green = (0.04, 0.19, 0.03) if i % 2 else (0.05, 0.25, 0.04)
+        x = -length / 2 + (i + 0.5) * length / stripes
+        ground.box((x, -0.05, 0), (length / stripes, 0.1, width), material(f"grama{i % 2}", green))
+    ground.build()
+
+    lines = Mesh("linhas")
+    hl, hw = length / 2, width / 2
+    for z in (-hw, hw):
+        lines.strip((-hl, z), (hl, z), white)
+    for x in (-hl, 0, hl):
+        lines.strip((x, -hw), (x, hw), white)
+    lines.arc((0, 0), 9.15, 0, math.tau, white)
+    lines.box((0, 0.02, 0), (0.25, 0.01, 0.25), white)
+    for side in (-1, 1):
+        for depth, half in ((16.5, 20.16), (5.5, 9.16)):
+            inner = side * (hl - depth)
+            lines.strip((inner, -half), (inner, half), white)
+            for z in (-half, half):
+                lines.strip((side * hl, z), (inner, z), white)
+        spot = side * (hl - 11)
+        lines.box((spot, 0.02, 0), (0.25, 0.01, 0.25), white)
+        opening = math.acos((16.5 - 11) / 9.15)
+        middle = math.pi if side > 0 else 0
+        lines.arc((spot, 0), 9.15, middle - opening, middle + opening, white, 24)
+        for z in (-hw, hw):
+            start = math.atan2(-z, -side * hl)
+            quadrant = math.floor(start / (math.pi / 2)) * math.pi / 2
+            lines.arc((side * hl, z), 1.0, quadrant, quadrant + math.pi / 2, white, 8)
+    lines.build()
+
+    goals = Mesh("gols")
+    post = material("trave", (0.9, 0.9, 0.9), 0.4)
+    for side in (-1, 1):
+        x = side * hl
+        for z in (-3.66, 3.66):
+            goals.box((x, 1.22, z), (0.12, 2.44, 0.12), post)
+            goals.box((x + side * 2.0, 1.0, z), (0.06, 2.0, 0.06), post)
+            goals.box((x + side * 1.0, 2.2, z), (2.0, 0.06, 0.06), post)
+        goals.box((x, 2.44, 0), (0.12, 0.12, 7.44), post)
+        goals.box((x + side * 2.0, 2.0, 0), (0.06, 0.06, 7.32), post)
+    goals.build()
