@@ -244,6 +244,16 @@ def build_press(sector, white, dark):
     mesh.build()
 
 
+def arched_opening(mesh, line, s, half, bottom, spring, mat):
+    """Vão em arco num muro, centrado a `s` metros da linha."""
+    (x, z), (nx, nz) = point_at(line, s)
+    tx, tz = -nz, nx
+    outline = [(-half, bottom)]
+    outline += [(-half * math.cos(math.pi * i / 10), spring + half * math.sin(math.pi * i / 10)) for i in range(11)]
+    outline += [(half, bottom)]
+    mesh.add([(x + tx * u, h, z + tz * u) for u, h in outline], [tuple(range(len(outline)))], mat)
+
+
 def build_rim(sector, white):
     """Arremate no topo do muro: colunetas e viga contínua."""
     total = sector["rows"] * sector["rowDepth"]
