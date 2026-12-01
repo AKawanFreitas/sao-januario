@@ -14,7 +14,7 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from model.extras import build_corner_flags, build_nets  # noqa: E402
+from model.extras import build_corner_flags, build_dugouts, build_nets  # noqa: E402
 from model.facade import build_facade  # noqa: E402
 from model.geometry import FACES, Mesh, material, to_blender  # noqa: E402
 from model.players import build_players  # noqa: E402
@@ -255,19 +255,6 @@ def build_rim(sector, white):
         for a, b in segments(line):
             wall(mesh, [a], [b], top + 1.5, top + 1.9, white)
         mesh.build()
-
-
-def build_dugouts():
-    """Bancos de reservas junto à lateral leste."""
-    mesh = Mesh("bancos")
-    shell = material("banco", (0.02, 0.18, 0.08), 0.4)
-    white = material("muro", (0.62, 0.61, 0.57))
-    for x in (-14, 14):
-        mesh.box((x, 1.9, 37.8), (8, 0.15, 1.8), shell)
-        mesh.box((x, 0.95, 38.65), (8, 1.9, 0.1), shell)
-        for dx in (-4, 4):
-            mesh.box((x + dx, 0.95, 37.8), (0.12, 1.9, 1.8), white)
-    mesh.build()
 
 
 def build_south_end():
