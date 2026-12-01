@@ -7,7 +7,7 @@ const CELL = 84
 const CROSS = 21
 const AXIS = 528
 const DURATION = 1.15
-const PART_WIDTH: Partial<Record<Stroke['part'], number>> = { chao: 4, portal: 4, frontao: 4, bandeira: 2, brasao: 1.8 }
+const PART_WIDTH: Partial<Record<Stroke['part'], number>> = { chao: 4, portal: 4, frontao: 4, bandeira: 2 }
 const FILL_COLOR: Record<Fill, string> = { parede: PALETTE.wall, vidro: PALETTE.glass, azulejo: PALETTE.tile, ...FLAG_COLORS }
 
 /** Centro da cruz de cada casa do fundo; as fileiras ímpares andam meia casa, como num azulejo. */
@@ -119,7 +119,7 @@ export function startArt(canvas: HTMLCanvasElement, art: HTMLElement, pieces: Pi
         context.fill(piece.path)
       } else {
         const tile = piece.part === 'azulejo'
-        const small = tile || piece.part === 'brasao' || piece.part === 'bandeira'
+        const small = tile || piece.part === 'bandeira'
         context.globalAlpha = clamp(progress * 3)
         context.lineCap = 'round'
         context.lineJoin = 'round'

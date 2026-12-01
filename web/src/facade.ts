@@ -1,12 +1,12 @@
 import { crossPath } from './cross'
 
 /** A fachada de São Januário em traços e formas pintadas, com as cores dela. */
-export type Part = 'chao' | 'corpo' | 'portal' | 'janela' | 'frontao' | 'azulejo' | 'bandeira' | 'parede' | 'vidro' | 'brasao'
+export type Part = 'chao' | 'corpo' | 'portal' | 'janela' | 'frontao' | 'azulejo' | 'bandeira' | 'parede' | 'vidro'
 /** Forma pintada (preenchida) em vez de linha. */
 export type Fill = 'parede' | 'vidro' | 'azulejo' | 'verde' | 'ouro' | 'mar' | 'rubro' | 'preto' | 'branco'
 export type Stroke = { d: string; part: Part; fill?: Fill }
 
-/** Cores de verdade das bandeiras e do brasão (a paleta da fachada não tem vermelho, as bandeiras têm). */
+/** Cores de verdade das bandeiras (a paleta da fachada não tem vermelho, as bandeiras têm). */
 export const FLAG_COLORS = {
   verde: '#0b8a3e',
   ouro: '#ffd21f',
@@ -53,8 +53,6 @@ const oval = (cx: number, cy: number, rx: number, ry: number) =>
 const FLAG = { w: 76, h: 48 }
 /** Mastro (x), topo e pé, na ordem: Portugal, Brasil, clube. */
 const FLAGS: [number, number, number][] = [[218, 150, 202], [528, 40, 94], [838, 150, 202]]
-const SHIELD = 'M496 210L560 210L560 252C560 274 544 284 528 292C512 284 496 274 496 252Z'
-
 export function facadeStrokes(): Stroke[] {
   const strokes: Stroke[] = []
   const fills: Stroke[] = []
@@ -119,15 +117,14 @@ export function facadeStrokes(): Stroke[] {
   }
 
   // Painel de azulejos.
-  add('azulejo', 'M475 330L475 255L497 245L500 205L528 168L556 205L559 245L581 255L581 330L475 330', line(481, 308, 575, 308), line(481, 320, 575, 320))
+  add('azulejo', 'M475 330L475 255L497 245L500 205L528 168L556 205L559 245L581 255L581 330L475 330', oval(528, 214, 20, 22), 'M492 312C510 262 546 262 564 312', 'M504 318C516 288 540 288 552 318')
 
   // Bandeiras: mastro e contorno; as cores vão nas formas pintadas.
   for (const [px, top, foot] of FLAGS) {
     add('bandeira', line(px, foot, px, top))
     add('bandeira', rect(px + 3, top + 2, FLAG.w, FLAG.h))
   }
-  // Brasão: contorno do escudo, mastro do navio e ondas.
-  add('brasao', SHIELD, line(528, 222, 528, 258), 'M512 280C518 276 522 284 528 280C534 276 538 284 544 280')
+
 
   // Formas pintadas: ficam por baixo de todas as linhas.
   paintBoth('parede', (x) => line(x(95), 745, x(95), 282, x(345), 282, x(345), 745))
@@ -145,11 +142,6 @@ export function facadeStrokes(): Stroke[] {
   paint('vidro', rect(478, 372, 42, 48), rect(536, 372, 42, 48))
   paintBoth('vidro', (x) => rect(Math.min(x(380), x(405)), 365, 25, 90))
   paint('azulejo', 'M475 330L475 255L497 245L500 205L528 168L556 205L559 245L581 255L581 330')
-  // Brasão sobre o painel de azulejos: escudo escuro, navio claro e a cruz na vela.
-  paintAs('brasao', 'preto', SHIELD)
-  paintAs('brasao', 'branco', line(508, 258, 548, 258, 541, 272, 515, 272), line(515, 224, 541, 224, 538, 256, 518, 256),
-    crossPath(551, 221, 5.5))
-  paintAs('brasao', 'rubro', crossPath(528, 240, 8))
   // Bandeiras: Portugal (verde e vermelho com a esfera), Brasil e a do clube (preto com a faixa branca).
   const [portugal, brasil, clube] = FLAGS.map(([px, top]) => ({ x: px + 3, y: top + 2 }))
   paintAs('bandeira', 'verde', line(portugal.x, portugal.y, portugal.x + 30, portugal.y, portugal.x + 30, portugal.y + FLAG.h, portugal.x, portugal.y + FLAG.h),
