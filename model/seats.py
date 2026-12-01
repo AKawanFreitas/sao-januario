@@ -10,6 +10,10 @@ import math
 
 EYE_SEATED = 1.20
 EYE_STANDING = 1.65
+EYE_BOX = 1.45  # cadeira alta de camarote
+BOX_FLOOR_GAP = 0.1  # piso do camarote acima da última fileira
+BOX_SEAT_DEPTH = 0.9  # cadeiras atrás do guarda-corpo
+BOX_PLACE_SPACING = 0.6
 
 
 def _number(value, name):
@@ -57,6 +61,11 @@ def validate(config):
         if columns is not None:
             for key in ("every", "depth", "size"):
                 _positive(columns.get(key), f"{prefix}.roof.columns.{key}")
+        boxes = sector.get("boxes")
+        if boxes is not None:
+            _number(boxes.get("from"), f"{prefix}.boxes.from")
+            for key in ("to", "width", "places"):
+                _positive(boxes.get(key), f"{prefix}.boxes.{key}")
         for area in sector.get("areas", []):
             _number(area.get("from"), f"{prefix}.areas.from")
             _positive(area.get("to"), f"{prefix}.areas.to")
