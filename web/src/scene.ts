@@ -6,7 +6,8 @@ import { grassCanvas } from './grass'
 import { mergeStatic } from './merge'
 import type { Seat, SeatData } from './seats'
 
-export const SELECTED_COLOR = new THREE.Color(0xffd21f)
+/** Lugar sob o mouse: branco não é a cor de nenhum setor. */
+export const SELECTED_COLOR = new THREE.Color(0xffffff)
 const TONES = {
   black: new THREE.Color(0x151515),
   white: new THREE.Color(0xe6e6e6),
