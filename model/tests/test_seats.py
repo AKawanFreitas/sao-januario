@@ -67,3 +67,11 @@ class SeatsTest(unittest.TestCase):
         for field, value in cases:
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
                 validate(with_sector(**{field: value}))
+
+    def test_gaps_remove_seats_in_the_front_rows_only(self):
+        seats = build_seats(with_sector(gaps=[{"along": 5.0, "width": 2.0, "rows": 2}]))
+        per_row = [sum(1 for s in seats if s["row"] == r) for r in (1, 2, 3)]
+        self.assertEqual(per_row, [16, 16, 20])
+        self.assertEqual(max(s["number"] for s in seats if s["row"] == 1), 16)
+        with self.assertRaisesRegex(ValueError, "gaps"):
+            validate(with_sector(gaps=[{"along": 5.0, "width": 0, "rows": 2}]))
