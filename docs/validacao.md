@@ -21,6 +21,14 @@
 - Camarotes: escolha pela lista, vista de dentro (1, 2 e 20) e troca de camarote por botão.
   Toque direto num camarote na tela do setor não foi conferido.
 
+## Fluidez (2026-12-01)
+- Chamadas de desenho: de 199 para 59. Tempo por quadro quase igual (15,7 para 14,6 ms, no
+  painel de 967 x 812): o limite aqui é o preenchimento da tela.
+- Toque: 6 ms; nome sob o mouse: 0,5 ms.
+- Conferidos: menu, voltar do navegador, Esc, segurar o botão, nome sob o mouse e clique,
+  menu em uma linha na largura de celular.
+- Sem conferir em celular de verdade: inércia, pinça e desempenho.
+
 ## Reprovado pelo dono do projeto antes desta versão
 - Desenho distorcido e pouco fiel, sem navegação e sem fluidez. Esta versão ainda não foi avaliada.
 
