@@ -16,6 +16,7 @@
     button:hover { background: #333; }
     button:active { background: #444; }
     button[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
+    #tip { position: fixed; left: 0; top: 0; pointer-events: none; background: #000c; padding: 4px 10px; border-radius: 6px; font-size: .9rem; white-space: nowrap; }
     form, #sectors, #moves { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
     /* Menu de setores numa linha só, que desliza no celular. */
     #sectors { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: thin; padding-bottom: 6px; }
@@ -46,6 +47,7 @@
     </div>
     <small>Demonstração não oficial. A vista é aproximada. Contorno: © colaboradores do OpenStreetMap.</small>
   </footer>
+  <div id="tip" hidden></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
