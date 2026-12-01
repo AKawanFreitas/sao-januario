@@ -14,6 +14,7 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from model.facade import build_facade  # noqa: E402
 from model.geometry import FACES, Mesh, material, to_blender  # noqa: E402
 from model.seats import build_seats, load_config, offset_path, path_length, point_at  # noqa: E402
 
@@ -290,30 +291,6 @@ def build_dugouts():
     mesh.build()
 
 
-def build_clubhouse():
-    """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
-    house = Mesh("sede")
-    white = material("sede", (0.80, 0.78, 0.70))
-    tile = material("telha", (0.35, 0.09, 0.04))
-    glass = material("janela", (0.05, 0.09, 0.12), 0.3)
-    x0, x1, z_back, z_face = -54.0, 60.0, -63.0, -76.8
-    middle, length = (x0 + x1) / 2, x1 - x0
-    house.box((middle, 4.5, (z_back + z_face) / 2), (length, 9, z_back - z_face), white)
-    house.box((middle, 9.4, (z_back + z_face) / 2), (length + 1, 0.8, z_back - z_face + 1), tile)
-    house.box((middle, 6.5, z_face + 4), (18, 13, 8.4), white)
-    house.box((middle, 13.4, z_face + 4), (19, 0.8, 9.4), tile)
-    for i in range(int(length / 5)):
-        x = x0 + 2.5 + i * 5
-        for y in (2.4, 6.2):
-            house.box((x, y, z_face - 0.3 if abs(x - middle) < 9 else z_face), (1.8, 2.4, 0.2), glass)
-    for i in range(int(length / 6) + 1):
-        x = x0 + i * 6
-        for z in (z_face, z_back):
-            house.box((x, 10.6, z), (0.7, 1.6, 0.7), white)
-            house.box((x, 11.8, z), (0.3, 0.8, 0.3), white)
-    house.build()
-
-
 def build_south_end():
     """Lado aberto: placar sobre duas torres e mastro, atrás do gol sul."""
     board = Mesh("placar")
@@ -338,7 +315,7 @@ def main():
     build_pitch(length, width)
     build_players(length, width)
     build_south_end()
-    build_clubhouse()
+    build_facade()
     build_dugouts()
     for sector in config["sectors"]:
         build_sector(sector)
