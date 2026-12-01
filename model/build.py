@@ -342,6 +342,19 @@ def build_press(sector, white, dark):
     mesh.build()
 
 
+def build_rim(sector, white):
+    """Arremate no topo do muro: colunetas e viga contínua."""
+    total = sector["rows"] * sector["rowDepth"]
+    top = sector["baseHeight"] + (sector["rows"] - 1) * sector["rowRise"] + 1.4
+    line = offset_path(sector["front"], total)
+    mesh = Mesh(f"{sector['id']}_arremate")
+    if not sector["roof"]:
+        cross_strips(mesh, line, 3.6, 0.5, top, 0.5, 1.5, white)
+        for a, b in segments(line):
+            wall(mesh, [a], [b], top + 1.5, top + 1.9, white)
+        mesh.build()
+
+
 def build_clubhouse():
     """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
     house = Mesh("sede")
