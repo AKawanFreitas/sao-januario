@@ -27,7 +27,7 @@ function stepMark(): THREE.BufferGeometry {
   return mergeGeometries([tread, riser])
 }
 
-function buildSeats(data: SeatData) {
+export function buildSeats(data: SeatData) {
   const colors: THREE.Color[] = new Array(data.seats.length)
   const meshes: THREE.InstancedMesh[] = []
   const indexOf = new Map<THREE.Object3D, number[]>()
