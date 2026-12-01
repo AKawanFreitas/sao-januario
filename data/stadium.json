@@ -1,5 +1,12 @@
 {
   "pitch": { "length": 104, "width": 68 },
+  "ticketSectors": [
+    { "id": "social", "name": "Social" },
+    { "id": "tribuna", "name": "Tribuna de Honra" },
+    { "id": "vip", "name": "VIP" },
+    { "id": "arquibancada", "name": "Arquibancada" },
+    { "id": "visitante", "name": "Visitante" }
+  ],
   "sectors": [
     {
       "id": "social", "name": "Social", "seated": true,
