@@ -1,12 +1,17 @@
-import { PALETTE, VIEW, type Fill, type Piece, type Stroke } from './facade'
+import { crossPath } from './cross'
+import { FLAG_COLORS, PALETTE, VIEW, type Fill, type Piece, type Stroke } from './facade'
 import { damp } from './motion'
 import { Trail } from './trail'
 
-const CELL = 72
+const CELL = 84
+const CROSS = 21
 const AXIS = 528
 const DURATION = 1.15
-const PART_WIDTH: Partial<Record<Stroke['part'], number>> = { chao: 4, portal: 4, frontao: 4 }
-const FILL_COLOR: Record<Fill, string> = { parede: PALETTE.wall, vidro: PALETTE.glass, azulejo: PALETTE.tile }
+const PART_WIDTH: Partial<Record<Stroke['part'], number>> = { chao: 4, portal: 4, frontao: 4, bandeira: 2, brasao: 1.8 }
+const FILL_COLOR: Record<Fill, string> = { parede: PALETTE.wall, vidro: PALETTE.glass, azulejo: PALETTE.tile, ...FLAG_COLORS }
+
+/** Centro da cruz de cada casa do fundo; as fileiras ímpares andam meia casa, como num azulejo. */
+const centerOf = (cx: number, cy: number): [number, number] => [(cx + 0.5 + (cy % 2 ? 0.5 : 0)) * CELL, (cy + 0.5) * CELL]
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
@@ -61,25 +66,31 @@ export function startArt(canvas: HTMLCanvasElement, art: HTMLElement, pieces: Pi
     wake()
   }
 
-  /** Quadriculado com a luz do mouse: uma passada de traço só, com degradê que segue o ponteiro. */
-  function drawGrid() {
-    const lines = new Path2D()
-    for (let x = 0; x <= width; x += CELL) { lines.moveTo(x + 0.5, 0); lines.lineTo(x + 0.5, height) }
-    for (let y = 0; y <= height; y += CELL) { lines.moveTo(0, y + 0.5); lines.lineTo(width, y + 0.5) }
-    for (const { cx, cy, value } of trail.cells()) {
-      context.fillStyle = `rgba(255, 238, 205, ${(value * 0.2).toFixed(3)})`
-      context.fillRect(cx * CELL, cy * CELL, CELL, CELL)
+  /** Cruzes páteas no fundo, com a luz do mouse: a cruz sob o ponteiro acende e cresce, e apaga devagar. */
+  function drawCrosses() {
+    const base = new Path2D()
+    const rows = Math.ceil(height / CELL) + 1
+    const columns = Math.ceil(width / CELL) + 1
+    for (let cy = 0; cy < rows; cy++) {
+      for (let cx = -1; cx < columns; cx++) {
+        const [x, y] = centerOf(cx, cy)
+        base.addPath(new Path2D(crossPath(x, y, CROSS)))
+      }
     }
-    context.lineWidth = 1
     if (pointer.strength > 0.01) {
-      const glow = context.createRadialGradient(pointer.glowX, pointer.glowY, 0, pointer.glowX, pointer.glowY, 280)
-      glow.addColorStop(0, `rgba(255, 244, 220, ${(0.12 + 0.5 * pointer.strength).toFixed(3)})`)
+      const glow = context.createRadialGradient(pointer.glowX, pointer.glowY, 0, pointer.glowX, pointer.glowY, 300)
+      glow.addColorStop(0, `rgba(255, 244, 220, ${(0.1 + 0.45 * pointer.strength).toFixed(3)})`)
       glow.addColorStop(1, 'rgba(255, 255, 255, 0.07)')
-      context.strokeStyle = glow
+      context.fillStyle = glow
     } else {
-      context.strokeStyle = 'rgba(255, 255, 255, 0.07)'
+      context.fillStyle = 'rgba(255, 255, 255, 0.07)'
     }
-    context.stroke(lines)
+    context.fill(base)
+    for (const { cx, cy, value } of trail.cells()) {
+      const [x, y] = centerOf(cx, cy)
+      context.fillStyle = `rgba(255, 232, 190, ${(value * 0.92).toFixed(3)})`
+      context.fill(new Path2D(crossPath(x, y, CROSS * (1 + 0.5 * value))))
+    }
   }
 
   function drawFacade(time: number) {
@@ -90,6 +101,7 @@ export function startArt(canvas: HTMLCanvasElement, art: HTMLElement, pieces: Pi
     context.translate(box.left + (box.width - VIEW.width * scale) / 2, box.top + (box.height - VIEW.height * scale) / 2)
     context.scale(scale, scale)
     const reach = (width / scale) * 0.95
+    const lap = 2 / scale
     for (const piece of drawn) {
       const progress = reduced ? 1 : clamp((time - piece.delay) / DURATION)
       if (progress <= 0) continue
@@ -97,7 +109,8 @@ export function startArt(canvas: HTMLCanvasElement, art: HTMLElement, pieces: Pi
       context.save()
       // Cada metade só aparece do seu lado do eixo, mesmo enquanto ainda chega.
       context.beginPath()
-      context.rect(piece.side === -1 ? -10000 : AXIS, -10000, piece.side === -1 ? 10000 + AXIS : 10000, 20000)
+      // As metades se sobrepõem em 2 pixels da tela, para não aparecer uma emenda no eixo.
+      context.rect(piece.side === -1 ? -10000 : AXIS - lap, -10000, piece.side === -1 ? 10000 + AXIS + lap : 10000 + lap, 20000)
       context.clip()
       context.translate(piece.side * -reach * (1 - eased), 0)
       if (piece.fill) {
@@ -106,12 +119,13 @@ export function startArt(canvas: HTMLCanvasElement, art: HTMLElement, pieces: Pi
         context.fill(piece.path)
       } else {
         const tile = piece.part === 'azulejo'
+        const small = tile || piece.part === 'brasao' || piece.part === 'bandeira'
         context.globalAlpha = clamp(progress * 3)
         context.lineCap = 'round'
         context.lineJoin = 'round'
         context.setLineDash([piece.length, piece.length])
         context.lineDashOffset = piece.length * (1 - clamp(progress * 1.5))
-        if (!tile) {
+        if (!small) {
           // Uma sombra curta sob cada linha dá relevo de moldura sobre a parede.
           context.translate(1.6, 2)
           context.strokeStyle = 'rgba(88, 62, 28, 0.42)'
@@ -119,7 +133,7 @@ export function startArt(canvas: HTMLCanvasElement, art: HTMLElement, pieces: Pi
           context.stroke(piece.path)
           context.translate(-1.6, -2)
         }
-        context.strokeStyle = tile ? PALETTE.tileLight : piece.part === 'bandeira' ? PALETTE.trim : PALETTE.trim
+        context.strokeStyle = tile ? PALETTE.tileLight : PALETTE.trim
         context.lineWidth = tile ? 2.5 : PART_WIDTH[piece.part] ?? 3
         context.stroke(piece.path)
       }
@@ -146,7 +160,7 @@ export function startArt(canvas: HTMLCanvasElement, art: HTMLElement, pieces: Pi
     sky.addColorStop(1, PALETTE.skyLight)
     context.fillStyle = sky
     context.fillRect(0, 0, width, height)
-    drawGrid()
+    drawCrosses()
     drawFacade(time)
 
     // Continua enquanto algo anima; depois fica parado até o mouse mexer.
