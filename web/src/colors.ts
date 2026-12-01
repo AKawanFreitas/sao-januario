@@ -1,4 +1,5 @@
 import { armHalfWidth } from './cross'
+import { filled } from './letters'
 
 export type SeatTone = 'black' | 'white' | 'red'
 
@@ -8,15 +9,28 @@ function cross(a: number, b: number): boolean {
   return arm(Math.abs(a), Math.abs(b)) || arm(Math.abs(b), Math.abs(a))
 }
 
-/** Nove blocos: cruz vermelha e retângulo preto se alternam, do sul para o norte. */
+/** Blocos da frente da Social, do sul para o norte, como na foto: CRVG entre as cruzes. */
+const SOCIAL_BLOCKS = ['cruz', 'C', 'cruz', 'R', 'V', 'cruz', 'G', 'cruz']
+const BLOCK_WIDTH_M = 14.19
+const LOWER_TIER = 0.5 // até a metade das fileiras é a parte de baixo
+const LOWER_DEPTH_M = 7.2
+
 function social(u: number, v: number): SeatTone {
-  const position = Math.min(u * 9, 8.999)
+  const position = Math.min(u * SOCIAL_BLOCKS.length, SOCIAL_BLOCKS.length - 0.001)
   const block = Math.floor(position)
-  const a = (position - block - 0.5) / 0.38
-  const b = (v - 0.5) / 0.38
-  if (Math.abs(a) > 1 || Math.abs(b) > 1) return 'black'
-  if (block % 2 === 0) return cross(a / 0.85, b / 0.85) ? 'red' : 'white'
-  return Math.abs(a) < 0.45 && Math.abs(b) < 0.45 ? 'black' : 'white'
+  const a = (position - block - 0.5) * 2 // -1 a 1 ao longo do bloco
+  if (v > LOWER_TIER) return Math.abs(a) > 0.82 ? 'white' : 'black' // parte de cima: escura, com faixas brancas
+  const lower = v / LOWER_TIER
+  const kind = SOCIAL_BLOCKS[block]
+  if (kind === 'cruz') {
+    if (Math.abs(a) > 0.88 || lower < 0.06 || lower > 0.94) return 'white' // moldura
+    // Em metros, para a cruz ficar quadrada.
+    return cross((a * BLOCK_WIDTH_M) / 2 / 3.2, ((lower - 0.5) * LOWER_DEPTH_M) / 3.2) ? 'red' : 'black'
+  }
+  // Letra preta em fundo branco, centrada no bloco.
+  const col = Math.floor(((a + 0.4) / 0.8) * 5)
+  const line = Math.floor(((0.9 - lower) / 0.8) * 7)
+  return filled(kind, col, line) && a > -0.4 && a < 0.4 && lower > 0.1 && lower < 0.9 ? 'black' : 'white'
 }
 
 function curve(u: number, v: number, along: number, length: number): SeatTone {
@@ -26,24 +40,17 @@ function curve(u: number, v: number, along: number, length: number): SeatTone {
   return wedge ? 'black' : 'white'
 }
 
-// Letras em grade de 5 x 7, de cima para baixo.
-const LETTERS = [
-  ['10001', '10001', '10001', '10001', '01010', '01010', '00100'], // V
-  ['01110', '10001', '10001', '11111', '10001', '10001', '10001'], // A
-  ['11111', '10000', '10000', '11111', '00001', '00001', '11111'], // S
-  ['11111', '10000', '10000', '10000', '10000', '10000', '11111'], // C
-  ['11111', '10001', '10001', '10001', '10001', '10001', '11111'], // O
-]
-
 /** "VASCO" no lado leste; `along` cresce do norte para o sul, como na leitura a partir da Social. */
+const WORD = ['V', 'A', 'S', 'C', 'O']
+
 function east(along: number, row: number): SeatTone {
   if (along < 13) return 'white'
   const x = (along - 16) / 13
   const letter = Math.floor(x)
   const y = Math.floor((16 - row) / 2)
-  if (x < 0 || letter >= LETTERS.length || y < 0 || y > 6) return 'black'
+  if (x < 0 || letter >= WORD.length || y < 0 || y > 6) return 'black'
   const column = Math.floor((x - letter) * 6.5)
-  return LETTERS[letter][y][column] === '1' ? 'white' : 'black'
+  return filled(WORD[letter], column, y) ? 'white' : 'black'
 }
 
 /** Desenhos copiados da foto aérea. `along` é a posição em metros ao longo da frente do setor. */
