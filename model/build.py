@@ -257,6 +257,20 @@ def portion(line, start, end, step=3.0):
     return [point_at(line, start + (end - start) * i / count)[0] for i in range(count + 1)]
 
 
+def build_gap(sector, gap, white, dark):
+    """Boca de acesso na frente da arquibancada."""
+    mesh = Mesh(f"{sector['id']}_vao")
+    front = sector["front"]
+    height = sector["baseHeight"] + gap["rows"] * sector["rowRise"] - 0.1
+    a, b = gap["along"] - gap["width"] / 2, gap["along"] + gap["width"] / 2
+    for distance, top, mat, margin in ((-0.12, height, dark, 0), (-0.2, 0.35, white, 0.4)):
+        line = portion(offset_path(front, distance), a - margin, b + margin)
+        bottom = height if mat is white else 0
+        for p, q in segments(line):
+            wall(mesh, [p], [q], bottom, bottom + top, mat)
+    mesh.build()
+
+
 def build_clubhouse():
     """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
     house = Mesh("sede")
