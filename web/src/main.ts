@@ -142,7 +142,8 @@ async function start() {
     picker.hidden = back.hidden = false
 
     const own = seatsOf(id)
-    rowSelect.replaceChildren(...[...new Set(own.map((s) => s.row))].map((r) => new Option(`Fileira ${r}`, String(r))))
+    const rowName = data.sectors.find((s) => s.id === id)!.rowName ?? 'Fileira'
+    rowSelect.replaceChildren(...[...new Set(own.map((s) => s.row))].map((r) => new Option(`${rowName} ${r}`, String(r))))
     fillNumbers()
 
     const box = new THREE.Box3()
