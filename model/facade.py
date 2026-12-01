@@ -298,3 +298,36 @@ def build_gate(c):
         block(mesh, u - 0.09, u + 0.09, 0, 3.3, 2.0, c["ferro"], 1.82)
         disc(mesh, u, 3.55, 0.3, 0.38, 2.05, c["ferro"], 1.75, 8)
     mesh.build()
+
+
+def flag(mesh, c, u, h, parts):
+    """Mastro com bandeira de 2,6 x 1,7 m; `parts` pinta o pano por cima do fundo."""
+    block(mesh, u - 0.06, u + 0.06, h, h + 3.6, 0.62, c["branco"], 0.5)
+    parts(u + 0.06, h + 1.9)
+
+
+def build_flags(c):
+    mesh = Mesh("bandeiras")
+    green = material("band_verde", (0.0, 0.20, 0.04))
+    yellow = material("band_amarelo", (0.75, 0.55, 0.0))
+
+    def brazil(u, h):
+        block(mesh, u, u + 2.6, h, h + 1.7, 0.58, green, 0.54)
+        prism(mesh, [(u + 0.2, h + 0.85), (u + 1.3, h + 1.55), (u + 2.4, h + 0.85), (u + 1.3, h + 0.15)],
+              0.53, 0.61, yellow)
+        disc(mesh, u + 1.3, h + 0.85, 0.42, 0.42, 0.63, c["azul"], 0.52)
+
+    def portugal(u, h):
+        block(mesh, u, u + 1.0, h, h + 1.7, 0.58, green, 0.54)
+        block(mesh, u + 1.0, u + 2.6, h, h + 1.7, 0.58, c["vermelho"], 0.54)
+        disc(mesh, u + 1.0, h + 0.85, 0.36, 0.36, 0.62, yellow, 0.52)
+
+    def club(u, h):
+        block(mesh, u, u + 2.6, h, h + 1.7, 0.58, c["ferro"], 0.54)
+        prism(mesh, [(u, h + 1.7), (u + 0.6, h + 1.7), (u + 2.6, h), (u + 2.0, h)], 0.53, 0.61, c["branco"])
+
+    side = -from_model(218, 0)[0]
+    flag(mesh, c, 0, from_model(0, 100)[1] + 0.6, brazil)
+    flag(mesh, c, -side, CORNICE + 2.3, portugal)
+    flag(mesh, c, side, CORNICE + 2.3, club)
+    mesh.build()
