@@ -109,3 +109,34 @@ def trim(mesh, c, outline, front, width=0.28):
         nu, nh = -dh / length * width, du / length * width
         prism(mesh, [(u0, h0), (u1, h1), (u1 + nu, h1 + nh), (u0 + nu, h0 + nh)], front - 0.4, front + 0.18,
               c["branco"])
+
+
+def pavilion(mesh, c, side):
+    """Corpo lateral do bloco central; `side` é -1 (esquerda) ou 1."""
+    front = 1.2
+    u = side * -from_model(218, 0)[0]
+    # Janela oval e dois óculos.
+    h = from_model(0, 428)[1]
+    disc(mesh, u, h, 0.95, 1.35, front + 0.1, c["branco"])
+    disc(mesh, u, h, 0.62, 1.02, front + 0.16, c["vidro"])
+    disc(mesh, u, h + 1.55, 0.5, 0.4, front + 0.12, c["branco"])
+    for offset in (-1.9, 1.9):
+        disc(mesh, u + offset, h, 0.72, 0.72, front + 0.1, c["branco"])
+        disc(mesh, u + offset, h, 0.4, 0.4, front + 0.16, c["vidro"])
+    # Janela em arco com sacada e, no térreo, a janela tripla.
+    window(mesh, c, u, from_model(0, 598)[1] + 0.2, from_model(0, 560)[1], 1.75, front, True, 2, 2)
+    balcony(mesh, c, u, from_model(0, 632)[1], 4.2, front, 0.8)
+    low, high = from_model(0, 735)[1], from_model(0, 668)[1]
+    block(mesh, u - 2.75, u + 2.75, low - 0.3, high + 0.55, front + 0.05, c["branco"])
+    window(mesh, c, u, low, high, 1.9, front + 0.02, False, 2, 3)
+    for offset in (-1.95, 1.95):
+        window(mesh, c, u + offset, low, high - 0.35, 0.95, front + 0.02, True, 1, 2)
+    # Frontão pequeno sobre a cornija, com medalhão.
+    shape = [(-1.9, CORNICE), (-1.9, CORNICE + 0.7), (-1.35, CORNICE + 0.9), (-1.35, CORNICE + 1.8),
+             (-0.75, CORNICE + 2.35), (0.75, CORNICE + 2.35), (1.35, CORNICE + 1.8), (1.35, CORNICE + 0.9),
+             (1.9, CORNICE + 0.7), (1.9, CORNICE)]
+    prism(mesh, [(u + du, h) for du, h in shape], front - 0.7, front - 0.1, c["creme"])
+    trim(mesh, c, [(u + du, h) for du, h in shape][1:-1], front - 0.1, 0.22)
+    disc(mesh, u, CORNICE + 1.35, 0.45, 0.6, front + 0.05, c["branco"], front - 0.2)
+    for du in (-3.6, 3.6):
+        finial(mesh, c, u + du, CORNICE + 0.3, front + 0.05)
