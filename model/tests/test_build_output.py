@@ -23,13 +23,15 @@ class BuildOutputTest(unittest.TestCase):
         cls.config = load_config(str(ROOT / "data" / "stadium.json"))
 
     def test_expected_objects(self):
-        expected = {"campo", "linhas", "gols", "bola", "placar", "mastro", "sede"}
+        expected = {"campo", "linhas", "gols", "bola", "placar", "mastro", "sede", "bancos"}
         expected |= {f"jogador_{i}" for i in range(22)}
         for sector in self.config["sectors"]:
             sid = sector["id"]
             expected |= {f"{sid}_degraus", f"{sid}_grade", f"{sid}_muro"}
-            if sector["roof"]:
-                expected.add(f"{sid}_cobertura")
+            for key, name in (("roof", "cobertura"), ("gaps", "vao"), ("press", "cabines"),
+                              ("canopy", "cobertura")):
+                if sector.get(key):
+                    expected.add(f"{sid}_{name}")
         self.assertEqual(expected - glb_names(), set())
 
     def test_size_under_5_mb(self):
