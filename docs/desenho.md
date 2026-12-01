@@ -2,7 +2,7 @@
 
 Desenho do projeto, 2026-12-01. Status: **aprovado** em 2026-12-01.
 
-Itens marcados com **(proposta)** foram preenchidos por mim e podem ser mudados.
+Itens marcados com **(proposta)** são sugestões e podem ser mudados.
 
 ## Intenção
 
@@ -35,9 +35,9 @@ Se virar produto, convém tratar com o clube o uso do nome e do escudo.
 
 ## Restrições
 
-- Não achei plantas nem medidas dos setores. A geometria será estimada por imagens de
+- Não há plantas nem medidas dos setores. A geometria será estimada por imagens de
   satélite, contorno do OpenStreetMap e fotos, e conferida por quem conhece o estádio.
-- Não achei mapa com a posição de cada setor. Ela precisa ser confirmada antes de modelar.
+- Não há mapa com a posição de cada setor. Ela precisa ser confirmada antes de modelar.
 - Capacidade oficial de referência: cerca de 22 mil. O modelo não precisa bater lugar a lugar.
 - A máquina tem vídeo integrado Intel e não encontrei o Blender instalado. Instalar
   exige um download, que será pedido antes.
@@ -51,7 +51,7 @@ Se virar produto, convém tratar com o clube o uso do nome e do escudo.
 | **B. Modelado no Blender e carregado no site** | mais fidelidade e detalhe | mais pesado e trabalhoso; assentos mapeados à parte |
 | C. Fotos 360° | vista real | exige acesso ao estádio e só cobre pontos fotografados |
 
-**Escolhida: B**, por decisão do dono do projeto. Eu havia recomendado A.
+**Escolhida: B**, por decisão do dono do projeto (a opção A era a mais simples de manter).
 
 ## Como será construído (proposta)
 

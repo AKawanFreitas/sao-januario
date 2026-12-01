@@ -1,14 +1,12 @@
-# São Januário 3D, Etapa 1: Implementation Plan
+# São Januário 3D, Etapa 1: plano de implementação
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+**Objetivo:** Campo, setor Social completo e a vista em primeira pessoa a partir de um lugar escolhido.
 
-**Goal:** Campo, setor Social completo e a vista em primeira pessoa a partir de um lugar escolhido.
+**Arquitetura:** `data/stadium.json` é a única fonte de medidas. Python puro calcula os lugares; um script Blender gera `stadium.glb` e `seats.json`. Um site estático carrega os dois e posiciona a câmera.
 
-**Architecture:** `data/stadium.json` é a única fonte de medidas. Python puro calcula os lugares; um script Blender gera `stadium.glb` e `seats.json`. Um site estático carrega os dois e posiciona a câmera.
+**Tecnologias:** Blender 4.3.2 (apt), Python 3 com `unittest`, Vite 8.4.0, TypeScript 7.0.2, Three.js 0.187.0, `@types/three` 0.187.0, Vitest 5.1.2.
 
-**Tech Stack:** Blender 4.3.2 (apt), Python 3 com `unittest`, Vite 8.4.0, TypeScript 7.0.2, Three.js 0.187.0, `@types/three` 0.187.0, Vitest 5.1.2.
-
-**Spec:** `docs/superpowers/specs/2026-12-01-sao-januario-3d-design.md`
+**Spec:** `docs/desenho.md`
 
 Etapas 2 (demais setores, incluindo curvas) e 3 (fachada) terão planos próprios depois da validação desta.
 
