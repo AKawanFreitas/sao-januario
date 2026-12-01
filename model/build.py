@@ -283,6 +283,30 @@ def cross_strips(mesh, line, step, near, y, thickness, height, mat):
         mesh.add(points, FACES, mat)
 
 
+def build_marquee(sector, white):
+    info, front = sector["roof"], sector["front"]
+    total = sector["rows"] * sector["rowDepth"]
+    roof = Mesh(f"{sector['id']}_cobertura")
+    slab = material("cobertura", (0.40, 0.40, 0.38))
+    span = info["depth"] + 3.0
+    near = offset_path(front, total - info["depth"])
+    far = offset_path(front, total - info["depth"] + span)
+    y = info["height"]
+    ribbon(roof, near, far, y, slab)
+    cross_strips(roof, near, 5.4, span, y, 0.35, 0.9, white)
+    for line in (near, far):  # testeiras
+        for a, b in segments(line):
+            wall(roof, [a], [b], y - 0.25, y + (1.0 if line is near else 0.9), white)
+    # Treliça sobre a borda da frente.
+    steel = material("trelica", (0.30, 0.31, 0.32), 0.5)
+    for a, b in segments(near):
+        wall(roof, [a], [b], y + 2.0, y + 2.12, steel)
+    cross_strips(roof, near, 2.7, 0.12, y + 1.0, 0.12, 1.0, steel)
+    # Colunas atrás da última fileira: não ficam na frente de nenhum lugar.
+    cross_strips(roof, offset_path(front, total + 0.1), 11.35, 0.45, 0, 0.45, y, white)
+    roof.build()
+
+
 def build_clubhouse():
     """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
     house = Mesh("sede")
