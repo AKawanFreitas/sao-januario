@@ -294,16 +294,21 @@ async function start() {
     ), camera)
   }
 
-  function pick(event: PointerEvent) {
+  /** Lugar apontado: a regra é a mesma para o destaque do mouse e para o clique. */
+  function seatUnder(event: PointerEvent): number | undefined {
     aimAt(event)
     // O primeiro objeto visível no caminho; a grade é vazada e não conta.
     const hit = ray.intersectObjects(scene.children, true)
       .find((h) => h.object.visible && !h.object.name.endsWith('_grade'))
-    if (!hit) return
-    // Toque numa cadeira vale o próprio lugar; no degrau, o lugar mais próximo.
-    const index = hit.instanceId !== undefined
+    if (!hit) return undefined
+    // Numa cadeira vale o próprio lugar; no vão ou no degrau, o lugar mais próximo.
+    return hit.instanceId !== undefined
       ? seats.seatIndex(hit.object, hit.instanceId)
       : nearestSeat(data.seats, hit.point)
+  }
+
+  function pick(event: PointerEvent) {
+    const index = seatUnder(event)
     if (index === undefined) return
     const seat = data.seats[index]
     if (screen === 'stadium') go({ screen: 'sector', id: seat.sector })
@@ -313,10 +318,7 @@ async function start() {
   /** No computador, mostra qual lugar está sob o mouse antes de clicar. */
   let hover: PointerEvent | null = null
   function showTip(event: PointerEvent) {
-    aimAt(event)
-    // Só as cadeiras: rápido o bastante para acompanhar o mouse.
-    const hit = ray.intersectObjects(seats.meshes, false)[0]
-    const index = hit?.instanceId === undefined ? undefined : seats.seatIndex(hit.object, hit.instanceId)
+    const index = seatUnder(event)
     highlight(index ?? null)
     tip.hidden = index === undefined
     if (index === undefined) return
