@@ -376,10 +376,13 @@ def main():
         build_sector(sector)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    payload = {"sectors": config["ticketSectors"],
-               "stands": [{"id": s["id"], "seated": s["seated"], "rows": s["rows"],
-                           "frontLength": round(path_length(s["front"]), 2)} for s in config["sectors"]],
-               "seats": build_seats(config)}
+    stands = []
+    for sector in config["sectors"]:
+        length = round(path_length(sector["front"]), 2)
+        stands.append({"id": sector["id"], "seated": sector["seated"], "rows": sector["rows"], "frontLength": length})
+        if sector.get("boxes", {}).get("ticket"):
+            stands.append({"id": f"{sector['id']}_camarote", "seated": True, "rows": 1, "frontLength": length})
+    payload = {"sectors": config["ticketSectors"], "stands": stands, "seats": build_seats(config)}
     (OUT / "seats.json").write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     bpy.ops.export_scene.gltf(filepath=str(OUT / "stadium.glb"), export_format="GLB", export_yup=True)
     print(f"OK: {len(payload['seats'])} lugares")
