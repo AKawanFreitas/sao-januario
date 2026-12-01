@@ -5,6 +5,10 @@ import { seatColor } from './colors'
 const at = (sector: string, length: number, rows: number) => (u: number, v: number) =>
   seatColor(sector, u * length, length, 1 + Math.round(v * (rows - 1)), rows)
 
+describe('camarotes', () => {
+  it('têm cadeiras vermelhas', () => expect(seatColor('curva_camarote', 10, 108, 3, 1)).toBe('red'))
+})
+
 describe('Social: nove blocos', () => {
   const social = at('social', 113.5, 18)
   const block = (n: number, across: number, v: number) => social((n + across) / 9, v)
