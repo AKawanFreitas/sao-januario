@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from model.facade import build_facade  # noqa: E402
 from model.geometry import FACES, Mesh, material, to_blender  # noqa: E402
+from model.players import build_players  # noqa: E402
 from model.seats import build_seats, load_config, offset_path, path_length, point_at  # noqa: E402
 
 OUT = ROOT / "web" / "public"
@@ -67,29 +68,6 @@ def build_pitch(length, width):
         goals.box((x, 2.44, 0), (0.12, 0.12, 7.44), post)
         goals.box((x + side * 2.0, 2.0, 0), (0.06, 0.06, 7.32), post)
     goals.build()
-
-
-def build_players(length, width):
-    kits = (material("uniforme_a", (0.85, 0.85, 0.85)), material("uniforme_b", (0.45, 0.02, 0.02)))
-    skin = material("pele", (0.35, 0.18, 0.09))
-    # 4-4-2 em frações de meio campo (x) e de meia largura (z).
-    formation = [(0.96, 0)] + [(0.68, z) for z in (-0.65, -0.22, 0.22, 0.65)] \
-        + [(0.40, z) for z in (-0.70, -0.25, 0.25, 0.70)] + [(0.13, -0.18), (0.13, 0.18)]
-    index = 0
-    for team, side in enumerate((-1, 1)):
-        for fx, fz in formation:
-            x, z = side * fx * length / 2, side * fz * width / 2
-            player = Mesh(f"jogador_{index}", (x, 0, z))
-            for dz in (-0.12, 0.12):
-                player.box((x, 0.45, z + dz), (0.18, 0.9, 0.16), skin)
-            player.box((x, 1.2, z), (0.28, 0.65, 0.48), kits[team])
-            player.box((x, 1.665, z), (0.22, 0.27, 0.22), skin)
-            player.build()
-            index += 1
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.11, location=to_blender(0.4, 0.11, 0))
-    ball = bpy.context.object
-    ball.name = "bola"
-    ball.data.materials.append(material("bola", (0.9, 0.9, 0.9), 0.4))
 
 
 def wall(mesh, a, b, bottom, top, mat):
