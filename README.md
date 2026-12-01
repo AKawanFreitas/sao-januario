@@ -7,6 +7,8 @@ estimativas (veja `docs/medidas.md`).
 Navegação: arraste para girar, role ou pince para aproximar, toque num setor e num lugar.
 Na vista, arraste para olhar e use as setas para mudar de lugar.
 O botão "Fachada" mostra a entrada histórica vista da rua.
+O menu de setores fica sempre à mão; o voltar do navegador (ou Esc) volta uma tela, e o endereço
+de cada lugar pode ser compartilhado. No computador, passar o mouse mostra o lugar antes de clicar.
 
 ## Rodar o site
 
