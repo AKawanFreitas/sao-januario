@@ -26,3 +26,17 @@ def tube(mesh, start, end, r0, r1, mat):
     faces = [(i, (i + 1) % SIDES, (i + 1) % SIDES + SIDES, i + SIDES) for i in range(SIDES)]
     faces += [tuple(reversed(range(SIDES))), tuple(range(SIDES, 2 * SIDES))]
     mesh.add(points, faces, mat)
+
+
+def ball(mesh, center, rx, ry, rz, mat, rings=6):
+    cx, cy, cz = center
+    points = []
+    for j in range(rings + 1):
+        a = -math.pi / 2 + math.pi * j / rings
+        for i in range(SIDES):
+            b = math.tau * i / SIDES
+            points.append((cx + rx * math.cos(a) * math.cos(b), cy + ry * math.sin(a),
+                           cz + rz * math.cos(a) * math.sin(b)))
+    faces = [(j * SIDES + i, j * SIDES + (i + 1) % SIDES, (j + 1) * SIDES + (i + 1) % SIDES, (j + 1) * SIDES + i)
+             for j in range(rings) for i in range(SIDES)]
+    mesh.add(points, faces, mat)
