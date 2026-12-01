@@ -32,7 +32,8 @@
       "roof": null
     },
     {
-      "id": "leste", "name": "Arquibancada Leste", "seated": false,
+      "id": "leste", "name": "Leste", "seated": false, "ticket": "arquibancada",
+      "areas": [{ "ticket": "visitante", "from": 79.0, "to": 104.9 }],
       "front": [[50.8, 44.2], [3.0, 43.6], [-54.0, 42.5]],
       "rows": 22, "rowDepth": 0.8, "rowRise": 0.4, "baseHeight": 2.0, "seatSpacing": 0.6,
       "aisle": null,
