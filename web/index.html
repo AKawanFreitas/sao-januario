@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>São Januário 3D</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #111; color: #fff; font: 16px/1.4 system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100dvh; }
+    header, footer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; }
+    h1 { font-size: 1rem; margin: 0; flex: 1; }
+    canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; display: block; }
+    button, select { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #777; background: #222; color: #fff; }
+    form, #sectors, #moves { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+    [hidden] { display: none !important; }
+    small { margin-left: auto; color: #bbb; }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="back" type="button" hidden>Voltar</button>
+    <h1 id="title" aria-live="polite">Carregando o estádio…</h1>
+    <span id="fps" hidden></span>
+  </header>
+  <canvas id="canvas"></canvas>
+  <footer>
+    <div id="sectors" hidden></div>
+    <form id="picker" hidden>
+      <select id="row" aria-label="Fileira"></select>
+      <select id="number" aria-label="Lugar"></select>
+      <button type="submit">Ver a vista</button>
+    </form>
+    <div id="moves" hidden>
+      <button type="button" data-rows="0" data-steps="1" aria-label="Lugar à esquerda">←</button>
+      <button type="button" data-rows="0" data-steps="-1" aria-label="Lugar à direita">→</button>
+      <button type="button" data-rows="1" data-steps="0">Subir fileira</button>
+      <button type="button" data-rows="-1" data-steps="0">Descer fileira</button>
+    </div>
+    <small>Demonstração não oficial. A vista é aproximada. Contorno: © colaboradores do OpenStreetMap.</small>
+  </footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
