@@ -41,6 +41,7 @@ class BuildOutputTest(unittest.TestCase):
                     expected.add(f"{sid}_{name}")
         expected.add("social_colunas")
         self.assertEqual(expected - glb_names(), set())
+        self.assertNotIn("brasao", glb_names())
 
     def test_players_have_human_size_and_share_their_meshes(self):
         gltf = glb_json()
