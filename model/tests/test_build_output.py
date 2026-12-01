@@ -39,6 +39,7 @@ class BuildOutputTest(unittest.TestCase):
                               ("boxes", "camarote_cobertura")):
                 if sector.get(key):
                     expected.add(f"{sid}_{name}")
+        expected.add("social_colunas")
         self.assertEqual(expected - glb_names(), set())
 
     def test_players_have_human_size_and_share_their_meshes(self):
@@ -62,8 +63,12 @@ class BuildOutputTest(unittest.TestCase):
     def test_seats_file_matches_config(self):
         payload = json.loads(SEATS.read_text(encoding="utf-8"))
         self.assertEqual(payload["seats"], build_seats(self.config))
-        self.assertEqual([s["id"] for s in payload["sectors"]], ["social", "curva", "leste"])
-        self.assertGreater(payload["sectors"][0]["frontLength"], 100)
+        self.assertEqual([s["id"] for s in payload["sectors"]],
+                         ["social", "tribuna", "vip", "arquibancada", "visitante"])
+        self.assertEqual([s["id"] for s in payload["stands"]], ["social", "curva", "leste"])
+        self.assertGreater(payload["stands"][0]["frontLength"], 100)
+        used = {s["sector"] for s in payload["seats"]}
+        self.assertEqual(used, {s["id"] for s in payload["sectors"]})
 
     def test_no_seat_over_the_pitch(self):
         half_l = self.config["pitch"]["length"] / 2
