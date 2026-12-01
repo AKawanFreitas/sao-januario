@@ -140,3 +140,70 @@ def pavilion(mesh, c, side):
     disc(mesh, u, CORNICE + 1.35, 0.45, 0.6, front + 0.05, c["branco"], front - 0.2)
     for du in (-3.6, 3.6):
         finial(mesh, c, u + du, CORNICE + 0.3, front + 0.05)
+
+
+def build_central(c):
+    mesh = Mesh("fachada_central")
+    front = 1.2
+    block(mesh, -CENTER_HALF, CENTER_HALF, 0, CORNICE, front, c["creme"], -3.0)
+    block(mesh, -CENTER_HALF, CENTER_HALF, 0, 0.9, front + 0.06, c["base"])
+    inner = -from_model(345, 0)[0]
+    for u in (-CENTER_HALF + 0.35, -inner, inner, CENTER_HALF - 0.35):
+        block(mesh, u - 0.35, u + 0.35, 0.9, CORNICE, front + 0.28, c["branco"])
+    for u0, u1 in ((-CENTER_HALF - 0.2, -inner + 0.4), (inner - 0.4, CENTER_HALF + 0.2)):
+        for h in (from_model(0, 470)[1], CORNICE - 0.45):
+            block(mesh, u0, u1, h, h + 0.45, front + 0.6, c["branco"])
+    for side in (-1, 1):
+        pavilion(mesh, c, side)
+
+    # Grande frontão curvo no eixo.
+    gable = outline_from_model([(345, 282), (372, 274), (374, 232), (398, 214), (436, 218), (446, 176),
+                                (440, 150), (472, 144), (482, 124), (512, 116), (528, 94)])
+    prism(mesh, gable, front - 0.9, front, c["creme"])
+    trim(mesh, c, gable, front)
+    for side in (-1, 1):
+        for px, py, radius in ((398, 244, 0.95), (455, 170, 0.5)):
+            u, h = from_model(px, py)
+            disc(mesh, side * -u, h, radius, radius, front + 0.3, c["branco"])
+            disc(mesh, side * -u, h, radius * 0.55, radius * 0.55, front + 0.36, c["creme"])
+            disc(mesh, side * -u, h, radius * 0.2, radius * 0.2, front + 0.42, c["branco"])
+    finial(mesh, c, 0, from_model(0, 100)[1] - 0.2, front, 0.55)
+
+    # Frontão, janelas centrais, sacada e janelas estreitas.
+    prism(mesh, [from_model(468, 358), from_model(528, 306), from_model(588, 358)], -0.1, front + 0.55, c["branco"])
+    block(mesh, -2.1, 2.1, from_model(0, 372)[1], from_model(0, 357)[1], front + 0.6, c["branco"])
+    for px in (499, 557):
+        window(mesh, c, from_model(px, 0)[0], from_model(0, 428)[1], from_model(0, 376)[1], 1.35, front, False, 2, 3)
+    balcony(mesh, c, 0, from_model(0, 458)[1], from_model(635, 0)[0] * 2, front, 1.25)
+    for px in (392, 667):
+        u = from_model(px, 0)[0]
+        low, high = from_model(0, 452)[1], from_model(0, 366)[1]
+        block(mesh, u - 0.72, u + 0.72, low - 0.75, high + 0.25, front + 0.06, c["branco"])
+        window(mesh, c, u, low, high, 0.72, front + 0.04, False, 1, 4)
+        block(mesh, u - 0.4, u + 0.4, low - 0.6, low - 0.2, front + 0.2, c["azul"])
+        prism(mesh, [(u - 0.9, high + 0.25), (u + 0.9, high + 0.25), (u, high + 1.0)], -0.1, front + 0.3, c["branco"])
+    # Ornato entre o arco e a sacada.
+    for u, ru, rh in ((0, 1.1, 0.55), (-1.5, 0.7, 0.35), (1.5, 0.7, 0.35)):
+        disc(mesh, u, from_model(0, 495)[1], ru, rh, front + 0.35, c["branco"])
+
+    # Portal em arco.
+    spring = from_model(0, 668)[1]
+    outer, inner_u = from_model(698, 0)[0], from_model(662, 0)[0]
+    outer_h = from_model(0, 508)[1] - spring
+    inner_h = from_model(0, 534)[1] - spring
+    ring = arch(0, spring, outer, outer_h, 24) + list(reversed(arch(0, spring, inner_u, inner_h, 24)))
+    prism(mesh, ring, -0.1, front + 0.5, c["branco"])
+    for side in (-1, 1):
+        u = side * (outer + inner_u) / 2
+        block(mesh, u - (outer - inner_u) / 2, u + (outer - inner_u) / 2, 0, spring, front + 0.45, c["branco"])
+        block(mesh, u - 0.75, u + 0.75, spring - 0.25, spring + 0.2, front + 0.65, c["branco"])
+    prism(mesh, [(-inner_u, 0)] + arch(0, spring, inner_u, inner_h, 24) + [(inner_u, 0)], -0.1, front + 0.08,
+          c["vidro"])
+    for i in range(1, 6):
+        u = -inner_u + i * inner_u / 3
+        top = spring + inner_h * math.sqrt(max(0, 1 - (u / inner_u) ** 2))
+        block(mesh, u - 0.05, u + 0.05, spring, top, front + 0.14, c["ferro"])
+    for h in (spring, spring + inner_h * 0.5):
+        half = inner_u * math.sqrt(max(0, 1 - ((h - spring) / inner_h) ** 2))
+        block(mesh, -half, half, h - 0.07, h + 0.07, front + 0.16, c["ferro"])
+    mesh.build()
