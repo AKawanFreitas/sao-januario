@@ -307,6 +307,22 @@ def build_marquee(sector, white):
     roof.build()
 
 
+def build_canopy(sector, white):
+    """Cobertura leve no alto de um trecho da curva."""
+    front, info = sector["front"], sector["canopy"]
+    total = sector["rows"] * sector["rowDepth"]
+    height = sector["baseHeight"] + sector["rows"] * sector["rowRise"] + 3.2
+    near = portion(offset_path(front, total - 5.0), info["from"], info["to"])
+    far = portion(offset_path(front, total + 1.0), info["from"], info["to"])
+    count = min(len(near), len(far))
+    mesh = Mesh(f"{sector['id']}_cobertura")
+    ribbon(mesh, near[:count], far[:count], height, material("cobertura", (0.40, 0.40, 0.38)))
+    for a, b in segments(near):
+        wall(mesh, [a], [b], height - 0.2, height + 0.4, white)
+    cross_strips(mesh, far, 6.0, 0.3, 0, 0.3, height, white)
+    mesh.build()
+
+
 def build_clubhouse():
     """Sede atrás da Social: bloco branco com telhado e janelas (fachada simplificada)."""
     house = Mesh("sede")
