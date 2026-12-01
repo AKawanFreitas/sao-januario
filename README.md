@@ -10,7 +10,7 @@ O botão "Fachada" mostra a entrada histórica vista da rua.
 O menu de setores fica sempre à mão; o voltar do navegador (ou Esc) volta uma tela, e o endereço
 de cada lugar pode ser compartilhado. No computador, passar o mouse mostra o lugar antes de clicar.
 
-Na primeira entrada, uma intro desenha a fachada em azul de azulejo; endereços de um lugar
+Na primeira entrada, uma intro monta a fachada em azul de azulejo, com linhas entrando pelos dois lados; endereços de um lugar
 abrem direto. Fontes: Yeseva One e Archivo (licença OFL), instaladas junto com o projeto.
 
 ## Rodar o site
