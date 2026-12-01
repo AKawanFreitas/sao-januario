@@ -9,18 +9,41 @@ describe('camarotes', () => {
   it('têm cadeiras vermelhas', () => expect(seatColor('curva_camarote', 10, 108, 3, 1)).toBe('red'))
 })
 
-describe('Social: nove blocos', () => {
-  const social = at('social', 113.5, 18)
-  const block = (n: number, across: number, v: number) => social((n + across) / 9, v)
-  it('começa no sul com cruz vermelha sobre branco', () => {
-    expect(block(0, 0.5, 0.5)).toBe('red')
-    expect(block(0, 0.22, 0.75)).toBe('white')
+describe('Social como na foto: 8 blocos, CRVG e cruzes', () => {
+  // Lado do campo: da esquerda para a direita, do sul para o norte.
+  const ORDER = ['cruz', 'C', 'cruz', 'R', 'V', 'cruz', 'G', 'cruz']
+  const social = (along: number, row: number) => seatColor('social', along, 113.5, row, 18)
+  const at = (block: number, a: number, row: number) => social(((block + 0.5 + a / 2) / 8) * 113.5, row)
+  /** Casa (coluna, linha de cima para baixo) de uma letra de 5 x 7, na parte de baixo do bloco (fileiras 2 a 8). */
+  const cell = (block: number, col: number, line: number) => at(block, -0.4 + (0.8 * (col + 0.5)) / 5, 8 - line)
+
+  it('tem as quatro letras, na ordem do nome do clube, entre as cruzes', () => {
+    expect(ORDER.filter((b) => b !== 'cruz').join('')).toBe('CRVG')
+    // C: o traço de cima é cheio e o miolo é branco.
+    expect(cell(1, 2, 0)).toBe('black')
+    expect(cell(1, 0, 3)).toBe('black')
+    expect(cell(1, 3, 3)).toBe('white')
+    // R, V e G também desenham seus traços.
+    expect(cell(3, 0, 0)).toBe('black')
+    expect(cell(3, 4, 6)).toBe('black') // a perna do R
+    expect(cell(4, 0, 0)).toBe('black') // o braço do V
+    expect(cell(4, 2, 6)).toBe('black') // a ponta do V
+    expect(cell(6, 4, 3)).toBe('black') // o gancho do G
   })
-  it('alterna com um retângulo preto dentro do branco', () => {
-    expect(block(1, 0.5, 0.5)).toBe('black')
-    expect(block(1, 0.22, 0.5)).toBe('white')
+  it('as letras ficam em fundo branco', () => {
+    for (const block of [1, 3, 4, 6]) expect(at(block, 0.9, 5)).toBe('white')
   })
-  it('separa os blocos com preto', () => expect(block(1, 0.03, 0.5)).toBe('black'))
+  it('os blocos de cruz têm fundo preto, cruz vermelha no meio e moldura branca', () => {
+    for (const block of [0, 2, 5, 7]) {
+      expect(at(block, 0, 5)).toBe('red')
+      expect(at(block, 0.65, 3)).toBe('black')
+      expect(at(block, 0.95, 5)).toBe('white')
+    }
+  })
+  it('a parte de cima é escura, com faixas brancas entre os blocos', () => {
+    expect(at(2, 0, 14)).toBe('black')
+    expect(at(2, 0.95, 14)).toBe('white')
+  })
 })
 
 describe('curva', () => {
