@@ -358,9 +358,9 @@ def main():
         build_sector(sector)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    payload = {"sectors": [{"id": s["id"], "name": s["name"], "seated": s["seated"], "rows": s["rows"],
-                            "frontLength": round(path_length(s["front"]), 2)}
-                           for s in config["sectors"]],
+    payload = {"sectors": config["ticketSectors"],
+               "stands": [{"id": s["id"], "seated": s["seated"], "rows": s["rows"],
+                           "frontLength": round(path_length(s["front"]), 2)} for s in config["sectors"]],
                "seats": build_seats(config)}
     (OUT / "seats.json").write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     bpy.ops.export_scene.gltf(filepath=str(OUT / "stadium.glb"), export_format="GLB", export_yup=True)
