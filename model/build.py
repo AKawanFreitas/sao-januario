@@ -207,9 +207,8 @@ def build_marquee(sector, white):
     for a, b in segments(near):
         wall(roof, [a], [b], y + 2.0, y + 2.12, steel)
     cross_strips(roof, near, 2.7, 0.12, y + 1.0, 0.12, 1.0, steel)
-    # Colunas atrás da última fileira: não ficam na frente de nenhum lugar.
-    cross_strips(roof, offset_path(front, total + 0.1), 11.35, 0.45, 0, 0.45, y, white)
     roof.build()
+    build_columns(sector, white)
 
 
 def build_columns(sector, white):
