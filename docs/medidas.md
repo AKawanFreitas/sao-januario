@@ -12,8 +12,10 @@
 ## Das imagens enviadas pelo dono do projeto (só referência, não estão no repositório)
 - Social: oito blocos na frente, do sul para o norte (cruz, C, cruz, R, V, cruz, G, cruz), com as iniciais
   do clube em preto sobre branco e a cruz vermelha em fundo preto; parte de cima escura com faixas
-  brancas (foto de dentro do estádio, mostrada pelo dono do projeto). A divisão entre as partes de
-  baixo e de cima (fileira 9) e o tamanho das letras são estimativas. Marquise com nervuras por
+  brancas (foto de dentro do estádio, mostrada pelo dono do projeto). No centro, entre o R e o V, fica a boca do túnel
+  (4,6 m de largura e três fileiras de altura, tamanho estimado) com o corredor com escada subindo até
+  a Tribuna. A divisão entre as partes de baixo e de cima (fileira 9) e o tamanho das letras são
+  estimativas. Marquise com nervuras por
   cima e colunas.
 - Curva: cruz sobre faixa branca em diagonal, preto a oeste, vão sob a cruz, cobertura no nordeste.
 - Leste: "VASCO" em branco, trecho branco junto à curva e cabines no alto.
