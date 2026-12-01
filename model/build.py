@@ -18,7 +18,7 @@ from model.extras import build_corner_flags, build_dugouts, build_nets  # noqa: 
 from model.facade import build_facade  # noqa: E402
 from model.geometry import FACES, Mesh, material, to_blender  # noqa: E402
 from model.players import build_players  # noqa: E402
-from model.seats import build_seats, load_config, offset_path, path_length, point_at  # noqa: E402
+from model.seats import build_seats, column_positions, load_config, offset_path, path_length, point_at  # noqa: E402
 
 OUT = ROOT / "web" / "public"
 def build_pitch(length, width):
@@ -210,6 +210,22 @@ def build_marquee(sector, white):
     # Colunas atrás da última fileira: não ficam na frente de nenhum lugar.
     cross_strips(roof, offset_path(front, total + 0.1), 11.35, 0.45, 0, 0.45, y, white)
     roof.build()
+
+
+def build_columns(sector, white):
+    """Colunas da marquise, na frente das fileiras de cima (tapam parte da vista de quem senta atrás)."""
+    info = sector["roof"]
+    columns = info.get("columns")
+    if not columns:
+        return
+    front = sector["front"]
+    line = offset_path(front, columns["depth"])
+    scale = path_length(line) / path_length(front)
+    mesh = Mesh(f"{sector['id']}_colunas")
+    for along in column_positions(path_length(front), columns["every"]):
+        (x, z), _ = point_at(line, along * scale)
+        mesh.box((x, info["height"] / 2, z), (columns["size"], info["height"], columns["size"]), white)
+    mesh.build()
 
 
 def build_canopy(sector, white):
