@@ -6,3 +6,10 @@ estimativas (veja `docs/medidas.md`).
 
 Navegação: arraste para girar, role ou pince para aproximar, toque num setor e num lugar.
 Na vista, arraste para olhar e use as setas para mudar de lugar.
+
+## Rodar o site
+
+    npm --prefix web install
+    npm --prefix web run dev
+
+`?fps` no fim do endereço mostra os quadros por segundo.
